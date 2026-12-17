@@ -1,7 +1,10 @@
 'use client';
 
+import { memo } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { CalendarPlus, Check, X } from 'lucide-react';
+import { EASE_LUXURY } from '@/lib/motion';
+import { downloadMeetingIcs } from '@/lib/calendar';
 import type { BookedMeeting } from '@/types/receptionist';
 
 export interface MeetingToastProps {
@@ -10,30 +13,7 @@ export interface MeetingToastProps {
   onAddToCalendar?: (meeting: BookedMeeting) => void;
 }
 
-const EASE_LUXURY: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
-function downloadIcsFile(meeting: BookedMeeting) {
-  const icsContent = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//AI Voice Receptionist//EN',
-    'BEGIN:VEVENT',
-    `SUMMARY:${meeting.title}`,
-    `DESCRIPTION:Booked via AI Voice Receptionist (${meeting.date} at ${meeting.time}).`,
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ].join('\r\n');
-
-  const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'discovery-meeting.ics';
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
-export default function MeetingToast({
+function MeetingToastComponent({
   meeting,
   onDismiss,
   onAddToCalendar,
@@ -45,7 +25,7 @@ export default function MeetingToast({
     if (onAddToCalendar) {
       onAddToCalendar(meeting);
     } else {
-      downloadIcsFile(meeting);
+      downloadMeetingIcs(meeting);
     }
   };
 
@@ -62,17 +42,20 @@ export default function MeetingToast({
           transition={{ duration: 0.4, ease: EASE_LUXURY }}
           className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-32px)] max-w-[440px]"
         >
-          <div className="glass-surface rounded-[24px] p-4 sm:p-5 bg-[#10101C]/88 flex flex-col gap-4">
+          <div
+            style={{ background: 'var(--drawer-bg)' }}
+            className="glass-surface rounded-[24px] p-4 sm:p-5 flex flex-col gap-4"
+          >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <div className="h-10 w-10 shrink-0 rounded-full bg-gradient-to-br from-[#7C5CFF]/30 to-[#3DD6F5]/30 border border-white/15 flex items-center justify-center">
-                  <Check className="h-5 w-5 text-[#3DD6F5]" />
+                <div className="h-10 w-10 shrink-0 rounded-full bg-gradient-to-br from-[#7C5CFF]/25 to-[#3DD6F5]/25 border border-[var(--glass-border)] flex items-center justify-center">
+                  <Check className="h-5 w-5 text-[#7C5CFF] dark:text-[#3DD6F5]" />
                 </div>
                 <div>
-                  <p className="text-base font-medium text-white/[0.92]">
+                  <p className="text-base font-medium text-[var(--text-primary)]">
                     Meeting booked
                   </p>
-                  <p className="mt-0.5 text-[15px] text-white/60">
+                  <p className="mt-0.5 text-[15px] text-[var(--text-secondary)]">
                     {meeting.date} · {meeting.time}
                   </p>
                 </div>
@@ -82,7 +65,7 @@ export default function MeetingToast({
                 type="button"
                 onClick={onDismiss}
                 aria-label="Dismiss notification"
-                className="h-12 w-12 -mt-2 -mr-2 rounded-full flex items-center justify-center text-white/50 hover:text-white hover:bg-white/[0.08] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DD6F5] cursor-pointer"
+                className="h-12 w-12 -mt-2 -mr-2 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--pill-active-bg)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DD6F5] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -91,9 +74,9 @@ export default function MeetingToast({
             <button
               type="button"
               onClick={handleAddCalendar}
-              className="w-full min-h-[48px] rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.12] px-5 inline-flex items-center justify-center gap-2 text-[15px] font-medium text-white/[0.92] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C5CFF] cursor-pointer"
+              className="w-full min-h-[48px] rounded-full bg-[var(--pill-bg)] hover:bg-[var(--pill-active-bg)] border border-[var(--glass-border)] px-5 inline-flex items-center justify-center gap-2 text-[15px] font-medium text-[var(--text-primary)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C5CFF] cursor-pointer"
             >
-              <CalendarPlus className="h-4 w-4 text-[#3DD6F5]" />
+              <CalendarPlus className="h-4 w-4 text-[#7C5CFF] dark:text-[#3DD6F5]" />
               <span>Add to calendar</span>
             </button>
           </div>
@@ -102,3 +85,6 @@ export default function MeetingToast({
     </AnimatePresence>
   );
 }
+
+const MeetingToast = memo(MeetingToastComponent);
+export default MeetingToast;

@@ -1,25 +1,75 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #07070c;
-  --foreground: rgba(255, 255, 255, 0.92);
+  --surface-bg: #f8f9fc;
+  --text-primary: rgba(15, 17, 26, 0.94);
+  --text-secondary: rgba(15, 17, 26, 0.62);
+  --text-muted: rgba(15, 17, 26, 0.45);
+  --glass-bg: rgba(255, 255, 255, 0.74);
+  --glass-bg-hover: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(15, 17, 26, 0.09);
+  --glass-border-hover: rgba(15, 17, 26, 0.16);
+  --glass-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+  --drawer-bg: rgba(255, 255, 255, 0.92);
+  --pill-bg: rgba(15, 17, 26, 0.04);
+  --pill-active-bg: rgba(15, 17, 26, 0.09);
+  --btn-inner-bg: rgba(255, 255, 255, 0.96);
+  --btn-inner-hover: rgba(246, 247, 252, 0.95);
+  --bubble-ai-bg: rgba(15, 17, 26, 0.045);
+  --bubble-user-bg: linear-gradient(135deg, rgba(124, 92, 255, 0.16), rgba(61, 214, 245, 0.14));
+  --headline-from: rgba(15, 17, 26, 0.96);
+  --headline-via: rgba(15, 17, 26, 0.86);
+  --headline-to: rgba(15, 17, 26, 0.56);
+  --orb-base-default: radial-gradient(circle at 35% 30%, rgba(124, 92, 255, 0.42) 0%, rgba(196, 188, 255, 0.55) 55%, rgba(236, 240, 252, 0.96) 100%);
+  --orb-base-speaking: radial-gradient(circle at 35% 30%, rgba(61, 214, 245, 0.45) 0%, rgba(182, 232, 248, 0.58) 55%, rgba(235, 246, 252, 0.96) 100%);
+  --orb-rim: rgba(15, 17, 26, 0.08);
+  --backdrop-bloom: radial-gradient(640px circle at 50% 48%, rgba(124, 92, 255, 0.14) 0%, rgba(61, 214, 245, 0.08) 40%, transparent 72%);
   --accent-violet: #7c5cff;
   --accent-cyan: #3dd6f5;
   --danger-red: #ff4d5e;
 }
 
+.dark {
+  --surface-bg: #07070c;
+  --text-primary: rgba(255, 255, 255, 0.92);
+  --text-secondary: rgba(255, 255, 255, 0.60);
+  --text-muted: rgba(255, 255, 255, 0.42);
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-bg-hover: rgba(255, 255, 255, 0.10);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-border-hover: rgba(255, 255, 255, 0.16);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.36);
+  --drawer-bg: rgba(13, 13, 22, 0.88);
+  --pill-bg: rgba(255, 255, 255, 0.05);
+  --pill-active-bg: rgba(255, 255, 255, 0.13);
+  --btn-inner-bg: rgba(14, 14, 23, 0.95);
+  --btn-inner-hover: rgba(19, 19, 34, 0.90);
+  --bubble-ai-bg: rgba(255, 255, 255, 0.06);
+  --bubble-user-bg: linear-gradient(135deg, rgba(124, 92, 255, 0.30), rgba(61, 214, 245, 0.18));
+  --headline-from: rgba(255, 255, 255, 0.95);
+  --headline-via: rgba(255, 255, 255, 0.90);
+  --headline-to: rgba(255, 255, 255, 0.55);
+  --orb-base-default: radial-gradient(circle at 35% 30%, rgba(124, 92, 255, 0.42) 0%, rgba(24, 22, 52, 0.88) 55%, rgba(7, 7, 12, 0.96) 100%);
+  --orb-base-speaking: radial-gradient(circle at 35% 30%, rgba(61, 214, 245, 0.42) 0%, rgba(28, 48, 78, 0.85) 55%, rgba(7, 7, 12, 0.96) 100%);
+  --orb-rim: rgba(255, 255, 255, 0.14);
+  --backdrop-bloom: radial-gradient(640px circle at 50% 48%, rgba(124, 92, 255, 0.18) 0%, rgba(61, 214, 245, 0.08) 38%, transparent 70%);
+}
+
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--surface-bg);
+  --color-foreground: var(--text-primary);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 html,
 body {
-  background-color: #07070c;
-  color: rgba(255, 255, 255, 0.92);
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
   overflow-x: hidden;
+  transition: background-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Subtle film-grain noise overlay */
@@ -29,13 +79,26 @@ body {
   background-size: 180px 180px;
 }
 
-/* Glassmorphism surface */
+/* Theme-aware glassmorphism surface */
 .glass-surface {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--glass-bg);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.36);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Theme-aware headline gradient */
+.headline-gradient {
+  background-image: linear-gradient(
+    to bottom,
+    var(--headline-from),
+    var(--headline-via),
+    var(--headline-to)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Hide scrollbars for horizontally scrollable chips on mobile */

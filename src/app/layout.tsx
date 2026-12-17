@@ -13,10 +13,22 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'AI Receptionist — Talk to us. We’ll listen.',
+  title: 'Velotexa AI Receptionist — Talk to us. We’ll listen.',
   description:
     'Ask about services, pricing, or book a meeting with our real-time AI voice receptionist.',
 };
+
+const THEME_INIT_SCRIPT = `
+(function(){
+  try {
+    var saved = localStorage.getItem('velotexa-theme');
+    var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+    var root = document.documentElement;
+    root.classList.toggle('dark', theme === 'dark');
+    root.dataset.theme = theme;
+  } catch (e) {}
+})();
+`;
 
 export default function RootLayout({
   children,
@@ -27,8 +39,12 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full dark antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full bg-[#07070C] text-white/[0.92] font-sans selection:bg-[#7C5CFF]/30 selection:text-white">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-full bg-[var(--surface-bg)] text-[var(--text-primary)] font-sans selection:bg-[#7C5CFF]/30">
         {children}
       </body>
     </html>

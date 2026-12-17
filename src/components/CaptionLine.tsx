@@ -1,6 +1,8 @@
 'use client';
 
+import { memo, useMemo } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { EASE_LUXURY } from '@/lib/motion';
 
 export interface CaptionLineProps {
   /** Text to display (1–2 lines max, fades in/out word by word) */
@@ -9,14 +11,15 @@ export interface CaptionLineProps {
   speaker?: 'assistant' | 'user' | 'status';
 }
 
-const EASE_LUXURY: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
-export default function CaptionLine({
+function CaptionLineComponent({
   text,
   speaker = 'assistant',
 }: CaptionLineProps) {
   const prefersReduced = useReducedMotion();
-  const words = text.trim() ? text.trim().split(/\s+/) : [];
+  const words = useMemo(
+    () => (text.trim() ? text.trim().split(/\s+/) : []),
+    [text],
+  );
 
   return (
     <div
@@ -34,19 +37,17 @@ export default function CaptionLine({
             transition={{ duration: 0.3, ease: EASE_LUXURY }}
             className={`text-base sm:text-[17px] leading-relaxed line-clamp-2 ${
               speaker === 'status'
-                ? 'text-white/60'
+                ? 'text-[var(--text-secondary)]'
                 : speaker === 'user'
-                  ? 'text-white/75 italic'
-                  : 'text-white/[0.92]'
+                  ? 'text-[var(--text-secondary)] italic'
+                  : 'text-[var(--text-primary)]'
             }`}
           >
             {words.map((word, index) => (
               <motion.span
                 key={`${index}-${word}`}
                 className="inline-block mr-[0.3em] last:mr-0"
-                initial={
-                  prefersReduced ? { opacity: 1 } : { opacity: 0, y: 5 }
-                }
+                initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 5 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
                   duration: 0.32,
@@ -63,3 +64,6 @@ export default function CaptionLine({
     </div>
   );
 }
+
+const CaptionLine = memo(CaptionLineComponent);
+export default CaptionLine;

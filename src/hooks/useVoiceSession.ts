@@ -1,44 +1,23 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { arrayBufferToBase64, PcmAudioPlayer } from '@/lib/audio';
+import { useMotionValue } from 'framer-motion';
+import { PcmAudioPlayer } from '@/lib/audio';
+import { MicStreamController } from '@/lib/mic-stream';
+import {
+  formatTimeLabel,
+  parseServerWsMessage,
+  VOICE_WS_URL,
+} from '@/lib/voice-protocol';
 import type {
   BookedMeeting,
   OrbState,
   TranscriptMessage,
 } from '@/types/receptionist';
 
-const WS_URL =
-  process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:4000/ws/voice';
-
-interface ServerWsMessage {
-  type:
-    | 'ready'
-    | 'audio'
-    | 'transcript'
-    | 'interrupted'
-    | 'turn_complete'
-    | 'error';
-  data?: string;
-  mimeType?: string;
-  role?: 'user' | 'assistant';
-  text?: string;
-  code?: string;
-  message?: string;
-}
-
-function nowLabel(): string {
-  return new Date().toLocaleTimeString([], {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
-
 export function useVoiceSession() {
   const [orbState, setOrbState] = useState<OrbState>('idle');
   const [isMuted, setIsMuted] = useState(false);
-  const [micVolume, setMicVolume] = useState(0);
-  const [callSeconds, setCallSeconds] = useState(0);
   const [caption, setCaption] = useState('');
   const [captionSpeaker, setCaptionSpeaker] = useState<
     'assistant' | 'user' | 'status'
@@ -48,32 +27,16 @@ export function useVoiceSession() {
   const [meetings] = useState<BookedMeeting[]>([]);
   const [toastMeeting, setToastMeeting] = useState<BookedMeeting | null>(null);
 
+  // GPU-driven MotionValue: updates 25x/sec with ZERO React re-renders
+  const micVolumeMotion = useMotionValue(0);
+
   const wsRef = useRef<WebSocket | null>(null);
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const workletNodeRef = useRef<AudioWorkletNode | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
+  const micRef = useRef<MicStreamController | null>(null);
   const playerRef = useRef<PcmAudioPlayer | null>(null);
-  const mutedRef = useRef(false);
   const readyRef = useRef(false);
   const intentionalEndRef = useRef(false);
   const errorReceivedRef = useRef(false);
   const pendingTextRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    mutedRef.current = isMuted;
-  }, [isMuted]);
-
-  // Call duration timer while connected/active
-  useEffect(() => {
-    if (orbState === 'idle') {
-      setCallSeconds(0);
-      return;
-    }
-    const interval = setInterval(() => {
-      setCallSeconds((prev) => prev + 1);
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [orbState]);
 
   const appendTranscript = useCallback(
     (role: 'user' | 'assistant', text: string) => {
@@ -101,7 +64,7 @@ export function useVoiceSession() {
             id: `${Date.now()}-${Math.random()}`,
             role,
             text: cleaned,
-            timestamp: nowLabel(),
+            timestamp: formatTimeLabel(),
           },
         ];
       });
@@ -112,6 +75,7 @@ export function useVoiceSession() {
   const cleanupResources = useCallback(async () => {
     readyRef.current = false;
     pendingTextRef.current = null;
+    micVolumeMotion.set(0);
 
     if (wsRef.current) {
       const ws = wsRef.current;
@@ -126,19 +90,9 @@ export function useVoiceSession() {
       }
     }
 
-    if (workletNodeRef.current) {
-      workletNodeRef.current.disconnect();
-      workletNodeRef.current = null;
-    }
-
-    if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
-      await audioCtxRef.current.close().catch(() => {});
-      audioCtxRef.current = null;
-    }
-
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
+    if (micRef.current) {
+      await micRef.current.stop();
+      micRef.current = null;
     }
 
     if (playerRef.current) {
@@ -146,9 +100,8 @@ export function useVoiceSession() {
       playerRef.current = null;
     }
 
-    setMicVolume(0);
     setIsMuted(false);
-  }, []);
+  }, [micVolumeMotion]);
 
   useEffect(() => {
     return () => {
@@ -157,7 +110,7 @@ export function useVoiceSession() {
     };
   }, [cleanupResources]);
 
-  const startCall = useCallback(
+  const startSession = useCallback(
     async (initialText?: string) => {
       await cleanupResources();
 
@@ -170,18 +123,11 @@ export function useVoiceSession() {
       setCaptionSpeaker('status');
       setOrbState('connecting');
 
-      // 1. Request microphone permission first so we fail fast with a clear message
-      let stream: MediaStream;
+      // 1. Request microphone access first
+      const mic = new MicStreamController();
+      micRef.current = mic;
       try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-            channelCount: 1,
-          },
-        });
-        streamRef.current = stream;
+        await mic.requestPermission();
       } catch (err) {
         const isDenied =
           err instanceof DOMException &&
@@ -194,10 +140,11 @@ export function useVoiceSession() {
         );
         setOrbState('idle');
         setCaption('');
+        micRef.current = null;
         return;
       }
 
-      // 2. Initialize 24kHz PCM playback queue for Gemini's native audio output
+      // 2. Prepare 24kHz PCM player for Gemini audio output
       const player = new PcmAudioPlayer(24000, (speaking) => {
         setOrbState((current) => {
           if (current === 'idle' || current === 'connecting') return current;
@@ -206,53 +153,20 @@ export function useVoiceSession() {
       });
       playerRef.current = player;
 
-      // 3. Connect WebSocket to NestJS VoiceGateway
-      const ws = new WebSocket(WS_URL);
+      // 3. Open WebSocket to NestJS VoiceGateway
+      const ws = new WebSocket(VOICE_WS_URL);
       wsRef.current = ws;
 
       ws.onopen = async () => {
         try {
-          const audioCtx = new AudioContext();
-          audioCtxRef.current = audioCtx;
-          await audioCtx.audioWorklet.addModule('/pcm-processor.js');
-
-          const source = audioCtx.createMediaStreamSource(stream);
-          const workletNode = new AudioWorkletNode(
-            audioCtx,
-            'pcm-capture-processor',
-            { processorOptions: { targetSampleRate: 16000 } },
-          );
-          workletNodeRef.current = workletNode;
-
-          workletNode.port.onmessage = (event) => {
-            const { pcm, rms } = event.data as {
-              pcm: ArrayBuffer;
-              rms: number;
-            };
-
-            if (mutedRef.current) {
-              setMicVolume(0);
-              return;
-            }
-
-            setMicVolume(Math.min(1, rms * 6));
-
-            if (readyRef.current && ws.readyState === WebSocket.OPEN) {
-              ws.send(
-                JSON.stringify({
-                  type: 'audio',
-                  data: arrayBufferToBase64(pcm),
-                }),
-              );
-            }
-          };
-
-          source.connect(workletNode);
-          // Connect through a muted gain node so the worklet runs without mic echo
-          const silentGain = audioCtx.createGain();
-          silentGain.gain.value = 0;
-          workletNode.connect(silentGain);
-          silentGain.connect(audioCtx.destination);
+          await mic.startProcessing({
+            onVolume: (rms) => micVolumeMotion.set(rms),
+            onAudioChunk: (data) => {
+              if (readyRef.current && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'audio', data }));
+              }
+            },
+          });
         } catch (err) {
           errorReceivedRef.current = true;
           setErrorMessage(
@@ -267,49 +181,61 @@ export function useVoiceSession() {
       };
 
       ws.onmessage = (event) => {
-        let msg: ServerWsMessage;
-        try {
-          msg = JSON.parse(event.data as string) as ServerWsMessage;
-        } catch {
-          return;
-        }
+        const msg = parseServerWsMessage(event.data as string);
+        if (!msg) return;
 
-        if (msg.type === 'ready') {
-          readyRef.current = true;
-          if (pendingTextRef.current && ws.readyState === WebSocket.OPEN) {
-            const text = pendingTextRef.current;
-            pendingTextRef.current = null;
-            appendTranscript('user', text);
-            setOrbState('thinking');
-            setCaption('Thinking…');
-            setCaptionSpeaker('status');
-            ws.send(JSON.stringify({ type: 'text', text }));
-          } else {
+        switch (msg.type) {
+          case 'ready': {
+            readyRef.current = true;
+            if (pendingTextRef.current && ws.readyState === WebSocket.OPEN) {
+              const text = pendingTextRef.current;
+              pendingTextRef.current = null;
+              appendTranscript('user', text);
+              setOrbState('thinking');
+              setCaption('Thinking…');
+              setCaptionSpeaker('status');
+              ws.send(JSON.stringify({ type: 'text', text }));
+            } else {
+              setOrbState('listening');
+              setCaption('Listening…');
+              setCaptionSpeaker('status');
+            }
+            break;
+          }
+          case 'audio': {
+            if (msg.data) {
+              setOrbState('speaking');
+              playerRef.current?.enqueueBase64Pcm(msg.data);
+            }
+            break;
+          }
+          case 'transcript': {
+            if (msg.text && msg.role) {
+              appendTranscript(msg.role, msg.text);
+            }
+            break;
+          }
+          case 'interrupted': {
+            playerRef.current?.interrupt();
             setOrbState('listening');
             setCaption('Listening…');
             setCaptionSpeaker('status');
+            break;
           }
-        } else if (msg.type === 'audio' && msg.data) {
-          setOrbState('speaking');
-          playerRef.current?.enqueueBase64Pcm(msg.data);
-        } else if (msg.type === 'transcript' && msg.text && msg.role) {
-          appendTranscript(msg.role, msg.text);
-        } else if (msg.type === 'interrupted') {
-          playerRef.current?.interrupt();
-          setOrbState('listening');
-          setCaption('Listening…');
-          setCaptionSpeaker('status');
-        } else if (msg.type === 'turn_complete') {
-          // Return to listening if audio playback has already finished
-          setOrbState((prev) => (prev === 'thinking' ? 'listening' : prev));
-        } else if (msg.type === 'error') {
-          errorReceivedRef.current = true;
-          setErrorMessage(
-            msg.message || 'Voice session error occurred. Please try again.',
-          );
-          setOrbState('idle');
-          setCaption('');
-          void cleanupResources();
+          case 'turn_complete': {
+            setOrbState((prev) => (prev === 'thinking' ? 'listening' : prev));
+            break;
+          }
+          case 'error': {
+            errorReceivedRef.current = true;
+            setErrorMessage(
+              msg.message || 'Voice session error occurred. Please try again.',
+            );
+            setOrbState('idle');
+            setCaption('');
+            void cleanupResources();
+            break;
+          }
         }
       };
 
@@ -317,7 +243,7 @@ export function useVoiceSession() {
         if (!errorReceivedRef.current) {
           errorReceivedRef.current = true;
           setErrorMessage(
-            'Could not connect to the voice server. Make sure the NestJS backend is running on port 4000.',
+            'Could not connect to the voice server. Please check your connection and try again.',
           );
           setOrbState('idle');
           setCaption('');
@@ -333,8 +259,12 @@ export function useVoiceSession() {
         void cleanupResources();
       };
     },
-    [appendTranscript, cleanupResources],
+    [appendTranscript, cleanupResources, micVolumeMotion],
   );
+
+  const startCall = useCallback(() => {
+    void startSession();
+  }, [startSession]);
 
   const endCall = useCallback(() => {
     intentionalEndRef.current = true;
@@ -346,8 +276,13 @@ export function useVoiceSession() {
   }, [cleanupResources]);
 
   const toggleMute = useCallback(() => {
-    setIsMuted((prev) => !prev);
-  }, []);
+    setIsMuted((prev) => {
+      const next = !prev;
+      micRef.current?.setMuted(next);
+      if (next) micVolumeMotion.set(0);
+      return next;
+    });
+  }, [micVolumeMotion]);
 
   const sendText = useCallback(
     (text: string) => {
@@ -362,28 +297,31 @@ export function useVoiceSession() {
         setCaptionSpeaker('status');
         ws.send(JSON.stringify({ type: 'text', text: cleaned }));
       } else {
-        void startCall(cleaned);
+        void startSession(cleaned);
       }
     },
-    [appendTranscript, startCall],
+    [appendTranscript, startSession],
   );
+
+  const dismissToast = useCallback(() => {
+    setToastMeeting(null);
+  }, []);
 
   return {
     orbState,
     isMuted,
-    micVolume,
-    callSeconds,
+    micVolumeMotion,
     caption,
     captionSpeaker,
     errorMessage,
     messages,
     meetings,
     toastMeeting,
-    startCall: () => void startCall(),
+    startCall,
     endCall,
     toggleMute,
     sendText,
-    retry: () => void startCall(),
-    dismissToast: () => setToastMeeting(null),
+    retry: startCall,
+    dismissToast,
   };
 }

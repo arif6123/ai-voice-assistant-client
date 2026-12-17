@@ -1,8 +1,8 @@
 /**
  * AudioWorkletProcessor that downsamples incoming microphone Float32 audio
- * to 16kHz 16-bit signed PCM (little-endian), applies a lightweight noise gate
- * so background mic hiss becomes clean digital silence for fast VAD detection,
- * and posts ~40ms chunks to the main thread.
+ * to 16kHz 16-bit signed PCM (little-endian), applies a lightweight noise gate,
+ * sends ~600ms of clean silence after speech ends so Gemini's 400ms VAD commits,
+ * and stops sending PCM packets completely while idle to save billing & bandwidth.
  */
 class PcmCaptureProcessor extends AudioWorkletProcessor {
   constructor(options) {
@@ -13,10 +13,14 @@ class PcmCaptureProcessor extends AudioWorkletProcessor {
     this.buffer = [];
     this.chunkSamples = 640; // ~40ms at 16kHz for low-latency streaming
 
-    // Noise gate settings: suppresses quiet room/mic hiss while keeping natural word endings
+    // Noise gate: suppresses quiet room/mic hiss while keeping natural word endings
     this.noiseFloorRms = 0.012;
-    this.hangoverChunks = 6; // Keep gate open ~240ms after voice drops so endings aren't clipped
+    this.hangoverChunks = 6; // ~240ms hangover
     this.remainingHangover = 0;
+
+    // Post-speech silence tail: ~600ms of clean digital silence so Gemini commits end-of-speech
+    this.silenceTailLimit = 15; // 15 * 40ms = 600ms
+    this.remainingSilenceTail = 0;
   }
 
   process(inputs) {
@@ -49,25 +53,30 @@ class PcmCaptureProcessor extends AudioWorkletProcessor {
 
       if (rms >= this.noiseFloorRms) {
         this.remainingHangover = this.hangoverChunks;
+        this.remainingSilenceTail = this.silenceTailLimit;
       } else if (this.remainingHangover > 0) {
         this.remainingHangover--;
       }
 
       const gateOpen = this.remainingHangover > 0;
-      const int16 = new Int16Array(slice.length);
 
       if (gateOpen) {
+        const int16 = new Int16Array(slice.length);
         for (let i = 0; i < slice.length; i++) {
           const s = Math.max(-1, Math.min(1, slice[i]));
           int16[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
         }
+        this.port.postMessage({ pcm: int16.buffer, rms }, [int16.buffer]);
+      } else if (this.remainingSilenceTail > 0) {
+        this.remainingSilenceTail--;
+        const silence = new Int16Array(slice.length);
+        this.port.postMessage({ pcm: silence.buffer, rms: 0 }, [
+          silence.buffer,
+        ]);
+      } else {
+        // Totally idle: send no PCM audio buffer to avoid unnecessary billing
+        this.port.postMessage({ pcm: null, rms: 0 });
       }
-      // When gateOpen is false, int16 stays all zeros (clean silence for fast VAD commit)
-
-      this.port.postMessage(
-        { pcm: int16.buffer, rms: gateOpen ? rms : 0 },
-        [int16.buffer],
-      );
     }
 
     return true;
