@@ -8,11 +8,13 @@ export interface ServerWsMessage {
     | 'transcript'
     | 'interrupted'
     | 'turn_complete'
+    | 'call_ended'
     | 'error';
   data?: string;
   mimeType?: string;
   role?: 'user' | 'assistant';
   text?: string;
+  reason?: string;
   code?: string;
   message?: string;
 }

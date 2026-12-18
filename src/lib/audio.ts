@@ -80,6 +80,12 @@ export class PcmAudioPlayer {
     source.start(startAt);
   }
 
+  /** Milliseconds of queued audio still left to finish playing. */
+  getRemainingPlaybackMs(): number {
+    if (!this.ctx || this.activeSources.size === 0) return 0;
+    return Math.max(0, (this.nextStartTime - this.ctx.currentTime) * 1000);
+  }
+
   /** Immediately stop all queued/playing AI audio (for natural barge-in interruptions). */
   interrupt() {
     for (const source of this.activeSources) {

@@ -37,6 +37,7 @@ export function useVoiceSession() {
   const intentionalEndRef = useRef(false);
   const errorReceivedRef = useRef(false);
   const pendingTextRef = useRef<string | null>(null);
+  const callEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const appendTranscript = useCallback(
     (role: 'user' | 'assistant', text: string) => {
@@ -73,6 +74,10 @@ export function useVoiceSession() {
   );
 
   const cleanupResources = useCallback(async () => {
+    if (callEndTimerRef.current) {
+      clearTimeout(callEndTimerRef.current);
+      callEndTimerRef.current = null;
+    }
     readyRef.current = false;
     pendingTextRef.current = null;
     micVolumeMotion.set(0);
@@ -226,6 +231,24 @@ export function useVoiceSession() {
             setOrbState((prev) => (prev === 'thinking' ? 'listening' : prev));
             break;
           }
+          case 'call_ended': {
+            intentionalEndRef.current = true;
+            readyRef.current = false;
+            const remainingMs =
+              playerRef.current?.getRemainingPlaybackMs() ?? 0;
+            const waitMs = Math.ceil(remainingMs) + 150;
+            if (callEndTimerRef.current) {
+              clearTimeout(callEndTimerRef.current);
+            }
+            callEndTimerRef.current = setTimeout(() => {
+              callEndTimerRef.current = null;
+              setOrbState('idle');
+              setCaption('');
+              setCaptionSpeaker('status');
+              void cleanupResources();
+            }, waitMs);
+            break;
+          }
           case 'error': {
             errorReceivedRef.current = true;
             setErrorMessage(
@@ -250,7 +273,10 @@ export function useVoiceSession() {
         }
       };
 
-      ws.onclose = () => {
+      ws.onclose = (event) => {
+        if (event.code === 1000 && event.reason === 'call_ended') {
+          return;
+        }
         if (!intentionalEndRef.current && !errorReceivedRef.current) {
           setErrorMessage('Voice connection closed unexpectedly.');
         }
