@@ -10,6 +10,7 @@ export default function ReceptionistApp() {
   const {
     orbState,
     isMuted,
+    isChatPending,
     micVolumeMotion,
     caption,
     captionSpeaker,
@@ -30,6 +31,7 @@ export default function ReceptionistApp() {
       brandName={BRAND_NAME}
       state={orbState}
       isMuted={isMuted}
+      isChatPending={isChatPending}
       volumeMotionValue={micVolumeMotion}
       caption={caption}
       captionSpeaker={captionSpeaker}

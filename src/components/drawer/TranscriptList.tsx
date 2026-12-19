@@ -1,20 +1,26 @@
 'use client';
 
 import { memo, useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUp, MessageSquare } from 'lucide-react';
 import type { TranscriptMessage } from '@/types/receptionist';
 
 interface TranscriptListProps {
   messages: TranscriptMessage[];
   autoFocusInput?: boolean;
+  isPending?: boolean;
+  errorMessage?: string | null;
   onSendText?: (text: string) => void;
 }
 
 function TranscriptListComponent({
   messages,
   autoFocusInput = false,
+  isPending = false,
+  errorMessage = null,
   onSendText,
 }: TranscriptListProps) {
+  const prefersReduced = Boolean(useReducedMotion());
   const [draft, setDraft] = useState('');
   const inputRef = useRef<HTMLInputElement | null>(null);
   const listEndRef = useRef<HTMLDivElement | null>(null);
@@ -27,12 +33,12 @@ function TranscriptListComponent({
 
   useEffect(() => {
     listEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  }, [messages, isPending]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = draft.trim();
-    if (!cleaned || !onSendText) return;
+    if (!cleaned || !onSendText || isPending) return;
     onSendText(cleaned);
     setDraft('');
   };
@@ -77,6 +83,67 @@ function TranscriptListComponent({
             </div>
           ))
         )}
+        {isPending && (
+          <div
+            className="flex flex-col items-start"
+            role="status"
+            aria-label="Assistant is thinking"
+          >
+            <div
+              style={{ background: 'var(--bubble-ai-bg)' }}
+              className="inline-flex items-center gap-2.5 rounded-[20px] px-4 py-3 border border-[var(--glass-border)]"
+            >
+              {/* Brand logo gently floating, breathing, and rotating while AI replies */}
+              <motion.span
+                aria-hidden="true"
+                className="relative h-6 w-6 rounded-full bg-gradient-to-br from-[#7C5CFF] to-[#3DD6F5] shadow-[0_0_14px_rgba(124,92,255,0.5)] flex items-center justify-center"
+                animate={
+                  prefersReduced
+                    ? undefined
+                    : {
+                        y: [0, -2.5, 0],
+                        scale: [0.94, 1.08, 0.94],
+                        rotate: [0, 360],
+                      }
+                }
+                transition={
+                  prefersReduced
+                    ? undefined
+                    : {
+                        y: { duration: 1.4, repeat: Infinity, ease: 'easeInOut' },
+                        scale: { duration: 1.4, repeat: Infinity, ease: 'easeInOut' },
+                        rotate: { duration: 3.2, repeat: Infinity, ease: 'linear' },
+                      }
+                }
+              >
+                <motion.span
+                  className="h-2 w-2 rounded-full bg-[var(--surface-bg)]"
+                  animate={
+                    prefersReduced
+                      ? undefined
+                      : { scale: [0.85, 1.15, 0.85] }
+                  }
+                  transition={
+                    prefersReduced
+                      ? undefined
+                      : { duration: 1.4, repeat: Infinity, ease: 'easeInOut' }
+                  }
+                />
+              </motion.span>
+              <span className="text-[14px] text-[var(--text-secondary)]">
+                Thinking…
+              </span>
+            </div>
+          </div>
+        )}
+        {errorMessage && (
+          <div
+            role="alert"
+            className="rounded-[16px] border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-[14px] text-red-400"
+          >
+            {errorMessage}
+          </div>
+        )}
         <div ref={listEndRef} />
       </div>
 
@@ -95,7 +162,7 @@ function TranscriptListComponent({
           />
           <button
             type="submit"
-            disabled={!draft.trim()}
+            disabled={!draft.trim() || isPending}
             aria-label="Send message"
             className="h-12 w-12 shrink-0 rounded-full bg-gradient-to-r from-[#7C5CFF] to-[#3DD6F5] text-white flex items-center justify-center disabled:opacity-35 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DD6F5] cursor-pointer"
           >

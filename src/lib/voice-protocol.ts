@@ -1,6 +1,20 @@
 export const VOICE_WS_URL =
   process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:4000/ws/voice';
 
+/** REST API base URL derived from NEXT_PUBLIC_API_URL or the WebSocket URL */
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  VOICE_WS_URL.replace(/^wss:/i, 'https:')
+    .replace(/^ws:/i, 'http:')
+    .replace(/\/ws\/voice\/?$/i, '');
+
+/** Appends ?conversationId=... so Voice can smoothly resume a prior Text Chat thread */
+export function buildVoiceWsUrl(conversationId?: string | null): string {
+  if (!conversationId) return VOICE_WS_URL;
+  const separator = VOICE_WS_URL.includes('?') ? '&' : '?';
+  return `${VOICE_WS_URL}${separator}conversationId=${encodeURIComponent(conversationId)}`;
+}
+
 export interface ServerWsMessage {
   type:
     | 'ready'
@@ -10,6 +24,7 @@ export interface ServerWsMessage {
     | 'turn_complete'
     | 'call_ended'
     | 'error';
+  conversationId?: string;
   data?: string;
   mimeType?: string;
   role?: 'user' | 'assistant';

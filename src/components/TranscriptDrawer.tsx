@@ -14,6 +14,8 @@ export interface TranscriptDrawerProps {
   focusInputOnOpen?: boolean;
   messages: TranscriptMessage[];
   meetings: BookedMeeting[];
+  isPending?: boolean;
+  errorMessage?: string | null;
   onClose: () => void;
   onSendText?: (text: string) => void;
 }
@@ -24,6 +26,8 @@ function TranscriptDrawerComponent({
   focusInputOnOpen = false,
   messages,
   meetings,
+  isPending = false,
+  errorMessage = null,
   onClose,
   onSendText,
 }: TranscriptDrawerProps) {
@@ -137,6 +141,8 @@ function TranscriptDrawerComponent({
               <TranscriptList
                 messages={messages}
                 autoFocusInput={focusInputOnOpen}
+                isPending={isPending}
+                errorMessage={errorMessage}
                 onSendText={onSendText}
               />
             ) : (

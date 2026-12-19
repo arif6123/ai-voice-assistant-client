@@ -35,6 +35,7 @@ export interface HeroStageProps {
   brandName?: string;
   state: OrbState;
   isMuted: boolean;
+  isChatPending?: boolean;
   volumeMotionValue?: MotionValue<number>;
   caption: string;
   captionSpeaker?: 'assistant' | 'user' | 'status';
@@ -55,6 +56,7 @@ export default function HeroStage({
   brandName = 'Velotexa IT Solution',
   state,
   isMuted,
+  isChatPending = false,
   volumeMotionValue,
   caption,
   captionSpeaker = 'assistant',
@@ -115,6 +117,16 @@ export default function HeroStage({
     if (state === 'idle') onStart();
     else onMute();
   }, [state, onStart, onMute]);
+
+  // Open chat drawer whenever a suggestion chip is clicked so the visitor reads the reply clearly
+  const handleSelectSuggestion = useCallback(
+    (prompt: string) => {
+      setFocusInputOnOpen(false);
+      setDrawerOpen(true);
+      onSelectSuggestion(prompt);
+    },
+    [onSelectSuggestion],
+  );
 
   return (
     <div className="relative h-dvh min-h-[680px] w-full overflow-hidden bg-[var(--surface-bg)] text-[var(--text-primary)] flex flex-col transition-colors duration-300">
@@ -194,8 +206,8 @@ export default function HeroStage({
           />
 
           <SuggestionChips
-            onSelect={onSelectSuggestion}
-            disabled={state === 'connecting'}
+            onSelect={handleSelectSuggestion}
+            disabled={state === 'connecting' || isChatPending}
           />
 
           <footer className="pt-1 text-[14px] text-[var(--text-muted)] tracking-wide">
@@ -211,6 +223,8 @@ export default function HeroStage({
           focusInputOnOpen={focusInputOnOpen}
           messages={messages}
           meetings={meetings}
+          isPending={isChatPending}
+          errorMessage={errorMessage}
           onClose={handleCloseDrawer}
           onSendText={onSendText}
         />

@@ -5,9 +5,10 @@ import { useMotionValue } from 'framer-motion';
 import { PcmAudioPlayer } from '@/lib/audio';
 import { MicStreamController } from '@/lib/mic-stream';
 import {
+  API_BASE_URL,
+  buildVoiceWsUrl,
   formatTimeLabel,
   parseServerWsMessage,
-  VOICE_WS_URL,
 } from '@/lib/voice-protocol';
 import type {
   BookedMeeting,
@@ -18,6 +19,7 @@ import type {
 export function useVoiceSession() {
   const [orbState, setOrbState] = useState<OrbState>('idle');
   const [isMuted, setIsMuted] = useState(false);
+  const [isChatPending, setIsChatPending] = useState(false);
   const [caption, setCaption] = useState('');
   const [captionSpeaker, setCaptionSpeaker] = useState<
     'assistant' | 'user' | 'status'
@@ -38,6 +40,8 @@ export function useVoiceSession() {
   const errorReceivedRef = useRef(false);
   const pendingTextRef = useRef<string | null>(null);
   const callEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Shared PostgreSQL Conversation ID used across both Text Chat and Live Voice
+  const conversationIdRef = useRef<string | null>(null);
 
   const appendTranscript = useCallback(
     (role: 'user' | 'assistant', text: string) => {
@@ -109,7 +113,21 @@ export function useVoiceSession() {
   }, [micVolumeMotion]);
 
   useEffect(() => {
+    // Notify backend to mark conversation ENDED if visitor leaves after text chatting
+    const handlePageHide = () => {
+      const convId = conversationIdRef.current;
+      if (!convId || typeof navigator === 'undefined' || !navigator.sendBeacon) {
+        return;
+      }
+      const blob = new Blob([JSON.stringify({ conversationId: convId })], {
+        type: 'application/json',
+      });
+      navigator.sendBeacon(`${API_BASE_URL}/api/chat/end`, blob);
+    };
+
+    window.addEventListener('pagehide', handlePageHide);
     return () => {
+      window.removeEventListener('pagehide', handlePageHide);
       intentionalEndRef.current = true;
       void cleanupResources();
     };
@@ -158,8 +176,8 @@ export function useVoiceSession() {
       });
       playerRef.current = player;
 
-      // 3. Open WebSocket to NestJS VoiceGateway
-      const ws = new WebSocket(VOICE_WS_URL);
+      // 3. Open WebSocket to NestJS VoiceGateway (passing conversationId to continue any prior chat)
+      const ws = new WebSocket(buildVoiceWsUrl(conversationIdRef.current));
       wsRef.current = ws;
 
       ws.onopen = async () => {
@@ -192,6 +210,9 @@ export function useVoiceSession() {
         switch (msg.type) {
           case 'ready': {
             readyRef.current = true;
+            if (msg.conversationId) {
+              conversationIdRef.current = msg.conversationId;
+            }
             if (pendingTextRef.current && ws.readyState === WebSocket.OPEN) {
               const text = pendingTextRef.current;
               pendingTextRef.current = null;
@@ -310,23 +331,82 @@ export function useVoiceSession() {
     });
   }, [micVolumeMotion]);
 
+  /**
+   * Hybrid text handler:
+   * - If a voice call is active, cleanly closes voice first so the assistant switches
+   *   back to pure text chatbot mode (preserving the same conversationId & history).
+   * - Sends the message to POST /api/chat without requiring a microphone.
+   */
   const sendText = useCallback(
     (text: string) => {
       const cleaned = text.trim();
       if (!cleaned) return;
 
-      const ws = wsRef.current;
-      if (ws && ws.readyState === WebSocket.OPEN && readyRef.current) {
-        appendTranscript('user', cleaned);
-        setOrbState('thinking');
-        setCaption('Thinking…');
-        setCaptionSpeaker('status');
-        ws.send(JSON.stringify({ type: 'text', text: cleaned }));
-      } else {
-        void startSession(cleaned);
-      }
+      const hadActiveVoice = wsRef.current !== null;
+
+      // Step 1: Show the user's message immediately and mark chat pending
+      setErrorMessage(null);
+      setIsChatPending(true);
+      appendTranscript('user', cleaned);
+      setCaption('Thinking…');
+      setCaptionSpeaker('status');
+
+      void (async () => {
+        try {
+          // Step 2: If switching back from Voice -> Chat, close voice cleanly first
+          if (hadActiveVoice) {
+            intentionalEndRef.current = true;
+            setOrbState('idle');
+            await cleanupResources();
+            // Brief pause so backend flushes the last spoken voice turn to Postgres
+            await new Promise((resolve) => setTimeout(resolve, 150));
+          }
+
+          // Step 3: Call POST /api/chat with the shared conversationId for full memory
+          const res = await fetch(`${API_BASE_URL}/api/chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              conversationId: conversationIdRef.current ?? undefined,
+              message: cleaned,
+            }),
+          });
+
+          if (!res.ok) {
+            const errBody = (await res.json().catch(() => null)) as {
+              message?: string;
+            } | null;
+            throw new Error(
+              errBody?.message || `Chat request failed (${res.status})`,
+            );
+          }
+
+          const data = (await res.json()) as {
+            conversationId?: string | null;
+            reply?: string;
+          };
+
+          // Step 4: Save conversationId for future Voice/Chat turns and render AI reply
+          if (data.conversationId) {
+            conversationIdRef.current = data.conversationId;
+          }
+          if (data.reply) {
+            appendTranscript('assistant', data.reply);
+          }
+        } catch (err) {
+          setErrorMessage(
+            err instanceof Error
+              ? err.message
+              : 'Could not reach the chat assistant. Please try again.',
+          );
+          setCaption('');
+          setCaptionSpeaker('status');
+        } finally {
+          setIsChatPending(false);
+        }
+      })();
     },
-    [appendTranscript, startSession],
+    [appendTranscript, cleanupResources],
   );
 
   const dismissToast = useCallback(() => {
@@ -336,6 +416,7 @@ export function useVoiceSession() {
   return {
     orbState,
     isMuted,
+    isChatPending,
     micVolumeMotion,
     caption,
     captionSpeaker,
