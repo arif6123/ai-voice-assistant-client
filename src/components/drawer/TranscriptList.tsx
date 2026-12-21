@@ -3,14 +3,22 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUp, MessageSquare } from 'lucide-react';
-import type { TranscriptMessage } from '@/types/receptionist';
+import InlineBookingCard, {
+  type BookingPrefill,
+} from '@/components/drawer/InlineBookingCard';
+import type { BookedMeeting, TranscriptMessage } from '@/types/receptionist';
 
 interface TranscriptListProps {
   messages: TranscriptMessage[];
   autoFocusInput?: boolean;
   isPending?: boolean;
   errorMessage?: string | null;
+  conversationId?: string | null;
+  bookingFormOpen?: boolean;
+  bookingPrefill?: BookingPrefill | null;
   onSendText?: (text: string) => void;
+  onDismissBookingForm?: () => void;
+  onBookingComplete?: (meeting: BookedMeeting) => void;
 }
 
 function TranscriptListComponent({
@@ -18,7 +26,12 @@ function TranscriptListComponent({
   autoFocusInput = false,
   isPending = false,
   errorMessage = null,
+  conversationId = null,
+  bookingFormOpen = false,
+  bookingPrefill = null,
   onSendText,
+  onDismissBookingForm,
+  onBookingComplete,
 }: TranscriptListProps) {
   const prefersReduced = Boolean(useReducedMotion());
   const [draft, setDraft] = useState('');
@@ -33,7 +46,7 @@ function TranscriptListComponent({
 
   useEffect(() => {
     listEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isPending]);
+  }, [messages, isPending, bookingFormOpen]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -135,6 +148,14 @@ function TranscriptListComponent({
               </span>
             </div>
           </div>
+        )}
+        {bookingFormOpen && onBookingComplete && onDismissBookingForm && (
+          <InlineBookingCard
+            conversationId={conversationId}
+            prefill={bookingPrefill}
+            onBooked={onBookingComplete}
+            onDismiss={onDismissBookingForm}
+          />
         )}
         {errorMessage && (
           <div

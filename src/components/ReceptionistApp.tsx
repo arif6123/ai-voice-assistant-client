@@ -18,12 +18,18 @@ export default function ReceptionistApp() {
     messages,
     meetings,
     toastMeeting,
+    conversationId,
+    bookingFormOpen,
+    bookingPrefill,
     startCall,
     endCall,
     toggleMute,
     sendText,
     retry,
     dismissToast,
+    dismissBookingForm,
+    completeInlineBooking,
+    resetSession,
   } = useVoiceSession();
 
   return (
@@ -39,6 +45,9 @@ export default function ReceptionistApp() {
       messages={messages}
       meetings={meetings}
       toastMeeting={toastMeeting}
+      conversationId={conversationId}
+      bookingFormOpen={bookingFormOpen}
+      bookingPrefill={bookingPrefill}
       onStart={startCall}
       onEnd={endCall}
       onMute={toggleMute}
@@ -46,6 +55,9 @@ export default function ReceptionistApp() {
       onSendText={sendText}
       onRetry={retry}
       onDismissToast={dismissToast}
+      onDismissBookingForm={dismissBookingForm}
+      onBookingComplete={completeInlineBooking}
+      onResetSession={resetSession}
     />
   );
 }

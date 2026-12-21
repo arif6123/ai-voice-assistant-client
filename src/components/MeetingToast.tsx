@@ -2,7 +2,7 @@
 
 import { memo } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { CalendarPlus, Check, X } from 'lucide-react';
+import { CalendarPlus, Check, Video, X } from 'lucide-react';
 import { EASE_LUXURY } from '@/lib/motion';
 import { downloadMeetingIcs } from '@/lib/calendar';
 import type { BookedMeeting } from '@/types/receptionist';
@@ -71,14 +71,27 @@ function MeetingToastComponent({
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={handleAddCalendar}
-              className="w-full min-h-[48px] rounded-full bg-[var(--pill-bg)] hover:bg-[var(--pill-active-bg)] border border-[var(--glass-border)] px-5 inline-flex items-center justify-center gap-2 text-[15px] font-medium text-[var(--text-primary)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C5CFF] cursor-pointer"
-            >
-              <CalendarPlus className="h-4 w-4 text-[#7C5CFF] dark:text-[#3DD6F5]" />
-              <span>Add to calendar</span>
-            </button>
+            <div className="flex items-center gap-2">
+              {meeting.meetingLink && (
+                <a
+                  href={meeting.meetingLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 min-h-[48px] rounded-full bg-gradient-to-r from-[#7C5CFF] to-[#3DD6F5] px-5 inline-flex items-center justify-center gap-2 text-[15px] font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DD6F5]"
+                >
+                  <Video className="h-4 w-4" />
+                  <span>Join Meet</span>
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={handleAddCalendar}
+                className="flex-1 min-h-[48px] rounded-full bg-[var(--pill-bg)] hover:bg-[var(--pill-active-bg)] border border-[var(--glass-border)] px-5 inline-flex items-center justify-center gap-2 text-[15px] font-medium text-[var(--text-primary)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C5CFF] cursor-pointer"
+              >
+                <CalendarPlus className="h-4 w-4 text-[#7C5CFF] dark:text-[#3DD6F5]" />
+                <span>Add to calendar</span>
+              </button>
+            </div>
           </div>
         </motion.div>
       )}

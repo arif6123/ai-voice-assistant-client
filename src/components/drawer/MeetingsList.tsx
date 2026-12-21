@@ -1,7 +1,7 @@
 'use client';
 
 import { memo } from 'react';
-import { Calendar, Clock } from 'lucide-react';
+import { Calendar, Clock, Video } from 'lucide-react';
 import type { BookedMeeting } from '@/types/receptionist';
 
 interface MeetingsListProps {
@@ -47,8 +47,21 @@ function MeetingsListComponent({ meetings }: MeetingsListProps) {
             </div>
             {meeting.attendeeEmail && (
               <p className="text-[14px] text-[var(--text-muted)]">
-                Invite will be sent to {meeting.attendeeEmail}
+                {meeting.meetingLink
+                  ? `Google Calendar invite sent to ${meeting.attendeeEmail}`
+                  : `Invite will be sent to ${meeting.attendeeEmail}`}
               </p>
+            )}
+            {meeting.meetingLink && (
+              <a
+                href={meeting.meetingLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 pt-1 text-[14px] font-medium text-[#7C5CFF] dark:text-[#3DD6F5] hover:underline"
+              >
+                <Video className="h-4 w-4" />
+                <span>Join Google Meet</span>
+              </a>
             )}
           </div>
         ))

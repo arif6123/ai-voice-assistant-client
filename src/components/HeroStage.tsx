@@ -16,6 +16,7 @@ import OrbStatusBadge from '@/components/OrbStatusBadge';
 import CaptionLine from '@/components/CaptionLine';
 import ControlBar from '@/components/ControlBar';
 import SuggestionChips from '@/components/SuggestionChips';
+import type { BookingPrefill } from '@/components/drawer/InlineBookingCard';
 import type {
   BookedMeeting,
   OrbState,
@@ -43,6 +44,9 @@ export interface HeroStageProps {
   messages: TranscriptMessage[];
   meetings: BookedMeeting[];
   toastMeeting: BookedMeeting | null;
+  conversationId?: string | null;
+  bookingFormOpen?: boolean;
+  bookingPrefill?: BookingPrefill | null;
   onStart: () => void;
   onEnd: () => void;
   onMute: () => void;
@@ -50,6 +54,9 @@ export interface HeroStageProps {
   onSendText: (text: string) => void;
   onRetry: () => void;
   onDismissToast: () => void;
+  onDismissBookingForm?: () => void;
+  onBookingComplete?: (meeting: BookedMeeting) => void;
+  onResetSession?: () => void;
 }
 
 export default function HeroStage({
@@ -64,6 +71,9 @@ export default function HeroStage({
   messages,
   meetings,
   toastMeeting,
+  conversationId = null,
+  bookingFormOpen = false,
+  bookingPrefill = null,
   onStart,
   onEnd,
   onMute,
@@ -71,10 +81,15 @@ export default function HeroStage({
   onSendText,
   onRetry,
   onDismissToast,
+  onDismissBookingForm,
+  onBookingComplete,
+  onResetSession,
 }: HeroStageProps) {
   const prefersReduced = useReducedMotion();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [focusInputOnOpen, setFocusInputOnOpen] = useState(false);
+
+  const isDrawerVisible = drawerOpen || bookingFormOpen;
 
   // Space key starts conversation or toggles mute (ignored when typing or drawer open)
   useEffect(() => {
@@ -111,7 +126,8 @@ export default function HeroStage({
 
   const handleCloseDrawer = useCallback(() => {
     setDrawerOpen(false);
-  }, []);
+    onDismissBookingForm?.();
+  }, [onDismissBookingForm]);
 
   const handleOrbClick = useCallback(() => {
     if (state === 'idle') onStart();
@@ -216,17 +232,23 @@ export default function HeroStage({
         </div>
       </main>
 
-      {drawerOpen && (
+      {isDrawerVisible && (
         <TranscriptDrawer
-          open={drawerOpen}
+          open={isDrawerVisible}
           initialTab="transcript"
           focusInputOnOpen={focusInputOnOpen}
           messages={messages}
           meetings={meetings}
           isPending={isChatPending}
           errorMessage={errorMessage}
+          conversationId={conversationId}
+          bookingFormOpen={bookingFormOpen}
+          bookingPrefill={bookingPrefill}
           onClose={handleCloseDrawer}
           onSendText={onSendText}
+          onDismissBookingForm={onDismissBookingForm}
+          onBookingComplete={onBookingComplete}
+          onResetSession={onResetSession}
         />
       )}
 

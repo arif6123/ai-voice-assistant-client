@@ -1,3 +1,5 @@
+import type { BookedMeeting } from '@/types/receptionist';
+
 export const VOICE_WS_URL =
   process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:4000/ws/voice';
 
@@ -22,9 +24,14 @@ export interface ServerWsMessage {
     | 'transcript'
     | 'interrupted'
     | 'turn_complete'
+    | 'ui_action'
+    | 'meeting_booked'
     | 'call_ended'
     | 'error';
   conversationId?: string;
+  action?: 'SHOW_BOOKING_FORM';
+  prefill?: { topic?: string; name?: string; email?: string };
+  meeting?: BookedMeeting;
   data?: string;
   mimeType?: string;
   role?: 'user' | 'assistant';

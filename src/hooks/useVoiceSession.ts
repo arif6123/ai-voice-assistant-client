@@ -1,20 +1,30 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { useMotionValue } from 'framer-motion';
 import { PcmAudioPlayer } from '@/lib/audio';
 import { MicStreamController } from '@/lib/mic-stream';
+import {
+  clearPersistedSession,
+  getPersistedSessionSnapshot,
+  getServerSessionSnapshot,
+  subscribePersistedSession,
+  updatePersistedSession,
+} from '@/lib/session-storage';
 import {
   API_BASE_URL,
   buildVoiceWsUrl,
   formatTimeLabel,
   parseServerWsMessage,
 } from '@/lib/voice-protocol';
-import type {
-  BookedMeeting,
-  OrbState,
-  TranscriptMessage,
-} from '@/types/receptionist';
+import type { BookingPrefill } from '@/components/drawer/InlineBookingCard';
+import type { BookedMeeting, OrbState } from '@/types/receptionist';
 
 export function useVoiceSession() {
   const [orbState, setOrbState] = useState<OrbState>('idle');
@@ -25,9 +35,27 @@ export function useVoiceSession() {
     'assistant' | 'user' | 'status'
   >('status');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [messages, setMessages] = useState<TranscriptMessage[]>([]);
-  const [meetings] = useState<BookedMeeting[]>([]);
+  const persisted = useSyncExternalStore(
+    subscribePersistedSession,
+    getPersistedSessionSnapshot,
+    getServerSessionSnapshot,
+  );
+  const { conversationId, messages, meetings } = persisted;
+
   const [toastMeeting, setToastMeeting] = useState<BookedMeeting | null>(null);
+  const [bookingFormOpen, setBookingFormOpen] = useState(false);
+  const [bookingPrefill, setBookingPrefill] = useState<BookingPrefill | null>(
+    null,
+  );
+
+  const handleMeetingBooked = useCallback((meeting: BookedMeeting) => {
+    updatePersistedSession((prev) =>
+      prev.meetings.some((m) => m.id === meeting.id)
+        ? prev
+        : { ...prev, meetings: [meeting, ...prev.meetings] },
+    );
+    setToastMeeting(meeting);
+  }, []);
 
   // GPU-driven MotionValue: updates 25x/sec with ZERO React re-renders
   const micVolumeMotion = useMotionValue(0);
@@ -43,6 +71,20 @@ export function useVoiceSession() {
   // Shared PostgreSQL Conversation ID used across both Text Chat and Live Voice
   const conversationIdRef = useRef<string | null>(null);
 
+  const setConversationId = useCallback((nextId: string | null) => {
+    conversationIdRef.current = nextId;
+    updatePersistedSession((prev) =>
+      prev.conversationId === nextId
+        ? prev
+        : { ...prev, conversationId: nextId },
+    );
+  }, []);
+
+  // Keep ref aligned with persisted localStorage conversationId across page reloads
+  useEffect(() => {
+    conversationIdRef.current = conversationId;
+  }, [conversationId]);
+
   const appendTranscript = useCallback(
     (role: 'user' | 'assistant', text: string) => {
       const cleaned = text.trim();
@@ -51,27 +93,30 @@ export function useVoiceSession() {
       setCaption(cleaned);
       setCaptionSpeaker(role);
 
-      setMessages((prev) => {
-        const last = prev[prev.length - 1];
+      updatePersistedSession((prev) => {
+        const last = prev.messages[prev.messages.length - 1];
         if (last && last.role === role) {
-          const updated = [...prev];
+          const updated = [...prev.messages];
           const separator =
             last.text.endsWith(' ') || cleaned.startsWith(' ') ? '' : ' ';
           updated[updated.length - 1] = {
             ...last,
             text: `${last.text}${separator}${cleaned}`,
           };
-          return updated;
+          return { ...prev, messages: updated };
         }
-        return [
+        return {
           ...prev,
-          {
-            id: `${Date.now()}-${Math.random()}`,
-            role,
-            text: cleaned,
-            timestamp: formatTimeLabel(),
-          },
-        ];
+          messages: [
+            ...prev.messages,
+            {
+              id: `${Date.now()}-${Math.random()}`,
+              role,
+              text: cleaned,
+              timestamp: formatTimeLabel(),
+            },
+          ],
+        };
       });
     },
     [],
@@ -212,6 +257,7 @@ export function useVoiceSession() {
             readyRef.current = true;
             if (msg.conversationId) {
               conversationIdRef.current = msg.conversationId;
+              setConversationId(msg.conversationId);
             }
             if (pendingTextRef.current && ws.readyState === WebSocket.OPEN) {
               const text = pendingTextRef.current;
@@ -250,6 +296,19 @@ export function useVoiceSession() {
           }
           case 'turn_complete': {
             setOrbState((prev) => (prev === 'thinking' ? 'listening' : prev));
+            break;
+          }
+          case 'ui_action': {
+            if (msg.action === 'SHOW_BOOKING_FORM') {
+              setBookingPrefill(msg.prefill ?? null);
+              setBookingFormOpen(true);
+            }
+            break;
+          }
+          case 'meeting_booked': {
+            if (msg.meeting) {
+              handleMeetingBooked(msg.meeting);
+            }
             break;
           }
           case 'call_ended': {
@@ -306,7 +365,13 @@ export function useVoiceSession() {
         void cleanupResources();
       };
     },
-    [appendTranscript, cleanupResources, micVolumeMotion],
+    [
+      appendTranscript,
+      cleanupResources,
+      handleMeetingBooked,
+      micVolumeMotion,
+      setConversationId,
+    ],
   );
 
   const startCall = useCallback(() => {
@@ -384,14 +449,27 @@ export function useVoiceSession() {
           const data = (await res.json()) as {
             conversationId?: string | null;
             reply?: string;
+            bookedMeeting?: BookedMeeting;
+            uiAction?: {
+              type: 'SHOW_BOOKING_FORM';
+              prefill?: BookingPrefill;
+            };
           };
 
           // Step 4: Save conversationId for future Voice/Chat turns and render AI reply
           if (data.conversationId) {
             conversationIdRef.current = data.conversationId;
+            setConversationId(data.conversationId);
+          }
+          if (data.bookedMeeting) {
+            handleMeetingBooked(data.bookedMeeting);
           }
           if (data.reply) {
             appendTranscript('assistant', data.reply);
+          }
+          if (data.uiAction?.type === 'SHOW_BOOKING_FORM') {
+            setBookingPrefill(data.uiAction.prefill ?? null);
+            setBookingFormOpen(true);
           }
         } catch (err) {
           setErrorMessage(
@@ -406,12 +484,44 @@ export function useVoiceSession() {
         }
       })();
     },
-    [appendTranscript, cleanupResources],
+    [appendTranscript, cleanupResources, handleMeetingBooked, setConversationId],
   );
 
   const dismissToast = useCallback(() => {
     setToastMeeting(null);
   }, []);
+
+  const dismissBookingForm = useCallback(() => {
+    setBookingFormOpen(false);
+  }, []);
+
+  const resetSession = useCallback(() => {
+    intentionalEndRef.current = true;
+    conversationIdRef.current = null;
+    setOrbState('idle');
+    setCaption('');
+    setCaptionSpeaker('status');
+    setErrorMessage(null);
+    setBookingFormOpen(false);
+    setBookingPrefill(null);
+    setToastMeeting(null);
+    clearPersistedSession();
+    void cleanupResources();
+  }, [cleanupResources]);
+
+  const completeInlineBooking = useCallback(
+    (meeting: BookedMeeting) => {
+      setBookingFormOpen(false);
+      handleMeetingBooked(meeting);
+      appendTranscript(
+        'assistant',
+        meeting.meetingLink
+          ? `Your meeting "${meeting.title}" is confirmed for ${meeting.date} at ${meeting.time}. A Google Meet invite has been sent to ${meeting.attendeeEmail}.`
+          : `Your meeting "${meeting.title}" is scheduled for ${meeting.date} at ${meeting.time}. We'll send the link to ${meeting.attendeeEmail}.`,
+      );
+    },
+    [appendTranscript, handleMeetingBooked],
+  );
 
   return {
     orbState,
@@ -424,11 +534,17 @@ export function useVoiceSession() {
     messages,
     meetings,
     toastMeeting,
+    conversationId,
+    bookingFormOpen,
+    bookingPrefill,
     startCall,
     endCall,
     toggleMute,
     sendText,
     retry: startCall,
     dismissToast,
+    dismissBookingForm,
+    completeInlineBooking,
+    resetSession,
   };
 }

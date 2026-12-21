@@ -19,6 +19,7 @@ export interface BookedMeeting {
   time: string;
   timezone?: string;
   attendeeEmail?: string;
+  meetingLink?: string;
   status: 'Confirmed' | 'Pending Link';
 }
 

@@ -2,10 +2,11 @@
 
 import { memo, useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { RotateCcw, X } from 'lucide-react';
 import { EASE_LUXURY } from '@/lib/motion';
 import TranscriptList from '@/components/drawer/TranscriptList';
 import MeetingsList from '@/components/drawer/MeetingsList';
+import type { BookingPrefill } from '@/components/drawer/InlineBookingCard';
 import type { BookedMeeting, TranscriptMessage } from '@/types/receptionist';
 
 export interface TranscriptDrawerProps {
@@ -16,8 +17,14 @@ export interface TranscriptDrawerProps {
   meetings: BookedMeeting[];
   isPending?: boolean;
   errorMessage?: string | null;
+  conversationId?: string | null;
+  bookingFormOpen?: boolean;
+  bookingPrefill?: BookingPrefill | null;
   onClose: () => void;
   onSendText?: (text: string) => void;
+  onDismissBookingForm?: () => void;
+  onBookingComplete?: (meeting: BookedMeeting) => void;
+  onResetSession?: () => void;
 }
 
 function TranscriptDrawerComponent({
@@ -28,8 +35,14 @@ function TranscriptDrawerComponent({
   meetings,
   isPending = false,
   errorMessage = null,
+  conversationId = null,
+  bookingFormOpen = false,
+  bookingPrefill = null,
   onClose,
   onSendText,
+  onDismissBookingForm,
+  onBookingComplete,
+  onResetSession,
 }: TranscriptDrawerProps) {
   const prefersReduced = useReducedMotion();
   const [activeTab, setActiveTab] = useState<'transcript' | 'meetings'>(
@@ -127,14 +140,29 @@ function TranscriptDrawerComponent({
                 </button>
               </div>
 
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close drawer"
-                className="h-12 w-12 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--pill-active-bg)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DD6F5] cursor-pointer"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <div className="flex items-center gap-1">
+                {onResetSession &&
+                  (messages.length > 0 || meetings.length > 0) && (
+                    <button
+                      type="button"
+                      onClick={onResetSession}
+                      title="Start new conversation"
+                      aria-label="Start new conversation"
+                      className="h-10 w-10 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--pill-active-bg)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DD6F5] cursor-pointer"
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                    </button>
+                  )}
+
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close drawer"
+                  className="h-12 w-12 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--pill-active-bg)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DD6F5] cursor-pointer"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
 
             {activeTab === 'transcript' ? (
@@ -143,7 +171,12 @@ function TranscriptDrawerComponent({
                 autoFocusInput={focusInputOnOpen}
                 isPending={isPending}
                 errorMessage={errorMessage}
+                conversationId={conversationId}
+                bookingFormOpen={bookingFormOpen}
+                bookingPrefill={bookingPrefill}
                 onSendText={onSendText}
+                onDismissBookingForm={onDismissBookingForm}
+                onBookingComplete={onBookingComplete}
               />
             ) : (
               <MeetingsList meetings={meetings} />
