@@ -53,7 +53,7 @@ function LoginForm() {
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-3.5 py-2.5 text-[13px] text-red-600 dark:text-red-400">
+          <div className="rounded-xl bg-red-500/12 border border-red-500/30 px-3.5 py-2.5 text-[13px] text-red-300">
             {error}
           </div>
         )}

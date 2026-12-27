@@ -4,20 +4,13 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Script from 'next/script';
 import { ChevronRight } from 'lucide-react';
+import BrandHeader from '@/components/saas/BrandHeader';
 import HeroBeams from '@/components/saas/landing/HeroBeams';
 import VoiceWorkbench from '@/components/saas/landing/VoiceWorkbench';
 import { SAAS_PLANS } from '@/lib/mock-saas-data';
 
 type BillingCycle = 'monthly' | 'quarterly' | 'yearly';
 type IntegrationId = 'widget' | 'hosted' | 'api';
-
-const NAV_LINKS = [
-  { href: '/#features', label: 'Capabilities', active: true },
-  { href: '/#pricing', label: 'Pricing', active: false },
-  { href: '/#integrations', label: 'Integrations', active: false },
-  { href: '/a/velotexa', label: 'Live Demo', active: false },
-  { href: '/admin', label: 'Admin', active: false },
-] as const;
 
 const BILLING_OPTIONS: readonly { id: BillingCycle; label: string }[] = [
   { id: 'monthly', label: 'Monthly' },
@@ -98,43 +91,7 @@ export default function LandingPage() {
       </a>
 
       {/* Sticky matte-black header with centered floating pill nav */}
-      <header className="hm-nav">
-        <div className="hm-container hm-nav__inner">
-          <Link
-            href="/"
-            className="hm-wordmark"
-            aria-label="Velotexa Voice home"
-          >
-            <span className="hm-wordmark__wave" aria-hidden="true">
-              <span className="hm-wordmark__bar hm-wordmark__bar--s" />
-              <span className="hm-wordmark__bar hm-wordmark__bar--l" />
-              <span className="hm-wordmark__bar hm-wordmark__bar--m" />
-            </span>
-            <span>Velotexa Voice</span>
-          </Link>
-
-          <nav className="hm-nav__pill" aria-label="Primary navigation">
-            <ul className="hm-nav__links">
-              {NAV_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className={`hm-nav__link${link.active ? ' hm-nav__link--active' : ''}`}
-                  >
-                    <span className="hm-nav__dot" aria-hidden="true" />
-                    <span>{link.label}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <Link href="/dashboard" className="hm-nav__cta">
-            <span>Get Started</span>
-            <ChevronRight size={15} aria-hidden="true" />
-          </Link>
-        </div>
-      </header>
+      <BrandHeader activePath="/" />
 
       <main id="main">
         {/* 1. Centered Matte Black Hero flanked by shaded curved orange beams */}

@@ -1,7 +1,10 @@
-import type { ReactNode } from 'react';
-import AmbientBackdrop from '@/components/AmbientBackdrop';
+'use client';
+
+import { useEffect, type ReactNode } from 'react';
+import '@/app/landing/landing.css';
 import BrandHeader from '@/components/saas/BrandHeader';
-import { Card } from '@/components/ui/Card';
+import HeroBeams from '@/components/saas/landing/HeroBeams';
+import { syncPublicDocumentTheme } from '@/hooks/useDashboardTheme';
 
 export interface AuthShellProps {
   activePath: '/login' | '/register';
@@ -16,27 +19,24 @@ export default function AuthShell({
   subtitle,
   children,
 }: AuthShellProps) {
+  useEffect(() => {
+    syncPublicDocumentTheme();
+  }, []);
+
   return (
-    <div className="relative min-h-dvh bg-[var(--surface-bg)] text-[var(--text-primary)] flex flex-col">
-      <AmbientBackdrop />
+    <div className="hm-landing hm-auth-page min-h-dvh flex flex-col">
       <BrandHeader activePath={activePath} />
 
-      <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-12">
-        <Card
-          rounded="3xl"
-          padding="none"
-          className="w-full max-w-md p-7 sm:p-8 space-y-6"
-        >
+      <main className="hm-auth__main">
+        <HeroBeams />
+
+        <div className="hm-auth__card">
           <div className="text-center space-y-1.5">
-            <h1 className="text-[26px] font-semibold tracking-tight">{title}</h1>
-            {subtitle && (
-              <p className="text-[14px] text-[var(--text-secondary)]">
-                {subtitle}
-              </p>
-            )}
+            <h1 className="hm-auth__title">{title}</h1>
+            {subtitle && <p className="hm-auth__subtitle">{subtitle}</p>}
           </div>
           {children}
-        </Card>
+        </div>
       </main>
     </div>
   );

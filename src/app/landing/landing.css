@@ -1073,6 +1073,116 @@ html, body { overflow-x: clip; }
 .hm-footer__link:hover { color: var(--color-amber); text-decoration: underline; }
 
 /* =====================================================================
+   Matte-Black Auth Pages (/login & /register)
+   ===================================================================== */
+.hm-auth-page {
+  color-scheme: dark;
+  background: var(--hm-bg);
+  --surface-bg: #0a0a0b;
+  --surface-elevated: #111114;
+  --text-primary: #f8f6f4;
+  --text-secondary: rgba(248, 246, 244, 0.68);
+  --text-muted: rgba(248, 246, 244, 0.44);
+  --pill-bg: #16161b;
+  --pill-active-bg: #1e1e24;
+  --glass-bg: #111114;
+  --glass-border: rgba(255, 255, 255, 0.11);
+  --glass-border-hover: rgba(249, 115, 22, 0.42);
+  --brand: #f97316;
+  --brand-hover: #ea580c;
+  --brand-accent: #fb923c;
+  --brand-shadow: 0 10px 28px -8px rgba(249, 115, 22, 0.5);
+  --brand-shadow-hover: 0 14px 32px -8px rgba(249, 115, 22, 0.62);
+}
+
+.hm-auth__main {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 16px;
+  overflow-x: clip;
+}
+
+.hm-auth__main .hm-hero-beams {
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.58;
+}
+
+.hm-auth__card {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 440px;
+  padding: 36px 32px;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 22, 27, 0.94) 0%,
+    rgba(15, 15, 18, 0.98) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 225, 0.08),
+    0 32px 84px -20px rgba(0, 0, 0, 0.85);
+}
+
+.hm-landing .hm-auth__title {
+  margin: 0;
+  font-size: 1.625rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: #f9f7f5;
+  max-width: none;
+}
+
+.hm-auth__subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: rgba(248, 246, 244, 0.62);
+}
+
+.hm-auth-page input {
+  color-scheme: dark;
+  background-color: #16161b;
+  border-color: rgba(255, 255, 255, 0.11);
+  color: #f8f6f4;
+}
+
+.hm-auth-page input::placeholder {
+  color: rgba(248, 246, 244, 0.36);
+}
+
+.hm-auth-page input:focus {
+  border-color: rgba(249, 115, 22, 0.7);
+}
+
+.hm-auth-page input:-webkit-autofill,
+.hm-auth-page input:-webkit-autofill:hover,
+.hm-auth-page input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f8f6f4;
+  -webkit-box-shadow: 0 0 0 100px #16161b inset;
+  caret-color: #fb923c;
+}
+
+@media (max-width: 40rem) {
+  .hm-auth__card {
+    padding: 28px 22px;
+  }
+
+  .hm-auth__main .hm-hero-beams {
+    opacity: 0.32;
+  }
+}
+
+/* =====================================================================
    Reduced Motion
    ===================================================================== */
 @media (prefers-reduced-motion: reduce) {
