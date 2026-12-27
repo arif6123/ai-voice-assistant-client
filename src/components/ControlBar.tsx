@@ -47,10 +47,10 @@ function ControlBarComponent({
               whileHover={prefersReduced ? undefined : { scale: 1.015 }}
               whileTap={prefersReduced ? undefined : { scale: 0.975 }}
               transition={{ duration: 0.25, ease: EASE_LUXURY }}
-              className="group relative w-full sm:w-auto min-h-[56px] rounded-full p-[1.5px] bg-gradient-to-r from-[#7C5CFF] to-[#3DD6F5] shadow-[0_0_28px_rgba(124,92,255,0.22)] hover:shadow-[0_0_40px_rgba(61,214,245,0.34)] transition-shadow duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DD6F5] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--surface-bg)] cursor-pointer"
+              className="group relative w-full sm:w-auto min-h-[56px] rounded-full p-[1.5px] bg-brand-gradient shadow-[var(--brand-shadow)] hover:shadow-[var(--brand-shadow-hover)] transition-shadow duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--surface-bg)] cursor-pointer"
             >
               <span className="flex h-full w-full min-h-[53px] items-center justify-center gap-3 rounded-full bg-[var(--btn-inner-bg)] group-hover:bg-[var(--btn-inner-hover)] px-8 text-base font-medium tracking-[-0.01em] text-[var(--text-primary)] transition-colors duration-300">
-                <Mic className="h-5 w-5 text-[#7C5CFF] dark:text-[#3DD6F5] transition-transform duration-300 group-hover:scale-110" />
+                <Mic className="h-5 w-5 text-brand-accent transition-transform duration-300 group-hover:scale-110" />
                 <span>Start Conversation</span>
               </span>
             </motion.button>
@@ -58,7 +58,7 @@ function ControlBarComponent({
             <button
               type="button"
               onClick={onTypeInstead}
-              className="min-h-[48px] px-4 inline-flex items-center justify-center rounded-full text-[15px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C5CFF] cursor-pointer"
+              className="min-h-[48px] px-4 inline-flex items-center justify-center rounded-full text-[15px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand cursor-pointer"
             >
               Type instead
             </button>
@@ -85,7 +85,7 @@ function ControlBarComponent({
                 aria-label={isMuted ? 'Unmute microphone' : 'Mute microphone'}
                 aria-pressed={isMuted}
                 whileTap={prefersReduced ? undefined : { scale: 0.94 }}
-                className={`h-14 w-14 rounded-full flex items-center justify-center transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DD6F5] cursor-pointer ${
+                className={`h-14 w-14 rounded-full flex items-center justify-center transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent cursor-pointer ${
                   isMuted
                     ? 'bg-[var(--pill-active-bg)] text-[var(--text-primary)] border border-[var(--glass-border-hover)]'
                     : 'bg-[var(--pill-bg)] hover:bg-[var(--pill-active-bg)] text-[var(--text-primary)] border border-[var(--glass-border)]'
@@ -105,7 +105,7 @@ function ControlBarComponent({
                 aria-label="End conversation"
                 whileHover={prefersReduced ? undefined : { scale: 1.04 }}
                 whileTap={prefersReduced ? undefined : { scale: 0.94 }}
-                className="h-14 w-14 rounded-full flex items-center justify-center bg-[#FF4D5E] hover:bg-[#ff5f6e] text-white shadow-[0_0_24px_rgba(255,77,94,0.4)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#07070C] cursor-pointer"
+                className="h-14 w-14 rounded-full flex items-center justify-center bg-[#FF4D5E] hover:bg-[#ff5f6e] text-white shadow-[0_0_24px_rgba(255,77,94,0.4)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-bg)] cursor-pointer"
                 title="End call"
               >
                 <PhoneOff className="h-5 w-5" />
@@ -116,7 +116,7 @@ function ControlBarComponent({
                 onClick={onOpenTranscript}
                 aria-label="Open transcript and meetings"
                 whileTap={prefersReduced ? undefined : { scale: 0.94 }}
-                className="h-14 w-14 rounded-full flex items-center justify-center bg-[var(--pill-bg)] hover:bg-[var(--pill-active-bg)] text-[var(--text-primary)] border border-[var(--glass-border)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DD6F5] cursor-pointer"
+                className="h-14 w-14 rounded-full flex items-center justify-center bg-[var(--pill-bg)] hover:bg-[var(--pill-active-bg)] text-[var(--text-primary)] border border-[var(--glass-border)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent cursor-pointer"
                 title="Transcript & Meetings"
               >
                 <MessageSquareText className="h-5 w-5" />

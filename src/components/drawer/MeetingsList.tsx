@@ -2,6 +2,7 @@
 
 import { memo } from 'react';
 import { Calendar, Clock, Video } from 'lucide-react';
+import Badge from '@/components/ui/Badge';
 import type { BookedMeeting } from '@/types/receptionist';
 
 interface MeetingsListProps {
@@ -34,12 +35,12 @@ function MeetingsListComponent({ meetings }: MeetingsListProps) {
               <p className="text-base font-medium text-[var(--text-primary)]">
                 {meeting.title}
               </p>
-              <span className="shrink-0 rounded-full bg-[#3DD6F5]/15 border border-[#3DD6F5]/30 px-2.5 py-0.5 text-[14px] text-[#0891B2] dark:text-[#3DD6F5]">
+              <Badge tone="brand" size="sm">
                 {meeting.status}
-              </span>
+              </Badge>
             </div>
             <div className="flex items-center gap-2 text-[15px] text-[var(--text-secondary)]">
-              <Clock className="h-4 w-4 text-[#7C5CFF]" />
+              <Clock className="h-4 w-4 text-brand-accent" />
               <span>
                 {meeting.date} · {meeting.time}
                 {meeting.timezone ? ` (${meeting.timezone})` : ''}
@@ -57,7 +58,7 @@ function MeetingsListComponent({ meetings }: MeetingsListProps) {
                 href={meeting.meetingLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 pt-1 text-[14px] font-medium text-[#7C5CFF] dark:text-[#3DD6F5] hover:underline"
+                className="inline-flex items-center gap-1.5 pt-1 text-[14px] font-medium text-brand-accent hover:underline"
               >
                 <Video className="h-4 w-4" />
                 <span>Join Google Meet</span>

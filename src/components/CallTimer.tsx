@@ -34,7 +34,7 @@ function CallTimerComponent({ active }: CallTimerProps) {
       className="flex items-center gap-2 text-[14px] font-mono tabular-nums tracking-wider text-[var(--text-secondary)]"
       aria-label={`Call duration ${label}`}
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-[#3DD6F5]" />
+      <span className="h-1.5 w-1.5 rounded-full bg-brand-accent" />
       <span>{label}</span>
     </div>
   );

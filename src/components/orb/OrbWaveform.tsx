@@ -35,7 +35,7 @@ function OrbWaveformComponent({ visible, prefersReduced }: OrbWaveformProps) {
           {WAVE_BARS.map((bar) => (
             <motion.span
               key={bar.id}
-              className="w-2 sm:w-2.5 rounded-full bg-gradient-to-t from-[#7C5CFF] via-[#3DD6F5] to-white/95 shadow-[0_0_16px_rgba(61,214,245,0.75)]"
+              className="w-2 sm:w-2.5 rounded-full bg-gradient-to-t from-brand via-brand-speaking to-white/95 shadow-[0_0_16px_rgba(251,191,36,0.75)]"
               animate={
                 prefersReduced
                   ? { height: bar.base }

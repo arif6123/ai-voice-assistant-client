@@ -34,7 +34,7 @@ function SuggestionChipsComponent({
             whileHover={prefersReduced ? undefined : { y: -1 }}
             whileTap={prefersReduced ? undefined : { scale: 0.97 }}
             transition={{ duration: 0.25, ease: EASE_LUXURY }}
-            className="glass-surface shrink-0 min-h-[48px] px-5 rounded-full text-[15px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-bg-hover)] hover:border-[var(--glass-border-hover)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C5CFF] disabled:opacity-45 cursor-pointer"
+            className="glass-surface shrink-0 min-h-[48px] px-5 rounded-full text-[15px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--glass-bg-hover)] hover:border-[var(--glass-border-hover)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-45 cursor-pointer"
           >
             {item}
           </motion.button>

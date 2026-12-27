@@ -26,7 +26,7 @@ import {
 import type { BookingPrefill } from '@/components/drawer/InlineBookingCard';
 import type { BookedMeeting, OrbState } from '@/types/receptionist';
 
-export function useVoiceSession() {
+export function useVoiceSession(assistantKey?: string) {
   const [orbState, setOrbState] = useState<OrbState>('idle');
   const [isMuted, setIsMuted] = useState(false);
   const [isChatPending, setIsChatPending] = useState(false);
@@ -221,8 +221,10 @@ export function useVoiceSession() {
       });
       playerRef.current = player;
 
-      // 3. Open WebSocket to NestJS VoiceGateway (passing conversationId to continue any prior chat)
-      const ws = new WebSocket(buildVoiceWsUrl(conversationIdRef.current));
+      // 3. Open WebSocket to NestJS VoiceGateway (passing conversationId + assistantKey)
+      const ws = new WebSocket(
+        buildVoiceWsUrl(conversationIdRef.current, assistantKey),
+      );
       wsRef.current = ws;
 
       ws.onopen = async () => {
@@ -367,6 +369,7 @@ export function useVoiceSession() {
     },
     [
       appendTranscript,
+      assistantKey,
       cleanupResources,
       handleMeetingBooked,
       micVolumeMotion,
@@ -427,11 +430,12 @@ export function useVoiceSession() {
             await new Promise((resolve) => setTimeout(resolve, 150));
           }
 
-          // Step 3: Call POST /api/chat with the shared conversationId for full memory
+          // Step 3: Call POST /api/chat with the shared conversationId & assistantKey
           const res = await fetch(`${API_BASE_URL}/api/chat`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
+              assistantKey: assistantKey || undefined,
               conversationId: conversationIdRef.current ?? undefined,
               message: cleaned,
             }),
@@ -484,7 +488,13 @@ export function useVoiceSession() {
         }
       })();
     },
-    [appendTranscript, cleanupResources, handleMeetingBooked, setConversationId],
+    [
+      appendTranscript,
+      assistantKey,
+      cleanupResources,
+      handleMeetingBooked,
+      setConversationId,
+    ],
   );
 
   const dismissToast = useCallback(() => {

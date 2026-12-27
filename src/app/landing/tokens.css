@@ -1,0 +1,129 @@
+:root {
+  /* Fluid Typography Scale (General Sans + Geist Mono outlier) */
+  --text-display-s: clamp(2.125rem, 3.6vw + 0.5rem, 3.35rem);
+  --text-display: clamp(2.65rem, 4.4vw + 0.7rem, 4.4rem);
+  --text-section: clamp(1.95rem, 2.5vw + 0.85rem, 3.1rem);
+  --text-title: clamp(1.2rem, 0.7vw + 0.875rem, 1.45rem);
+  --text-lead: clamp(1.05rem, 0.3vw + 0.96rem, 1.1875rem);
+  --hm-text-xs: 0.8125rem;
+  --hm-text-sm: 0.875rem;
+  --hm-text-md: 1rem;
+  --hm-text-lg: 1.2rem;
+  --hm-text-xl: 1.5rem;
+  --hm-text-2xl: 1.9rem;
+  --hm-text-3xl: 2.35rem;
+
+  /* Matte Black + Velotexa Brand Orange System */
+  --hm-bg: #0a0a0b;
+  --hm-bg-elev: #111114;
+  --hm-bg-elev-2: #16161b;
+  --hm-bg-elev-3: #1e1e24;
+  --hm-border: rgba(255, 255, 255, 0.09);
+  --hm-border-strong: rgba(255, 255, 255, 0.16);
+  --hm-ink: #f8f6f4;
+  --hm-ink-2: rgba(248, 246, 244, 0.82);
+  --hm-muted: rgba(248, 246, 244, 0.62);
+
+  /* Brand Orange Tokens (aligned with globals.css) */
+  --color-accent: #f97316;
+  --color-accent-hover: #ea580c;
+  --color-accent-ink: #ffffff;
+  --color-accent-live: #fb923c;
+  --color-accent-soft: rgba(249, 115, 22, 0.14);
+  --color-accent-border: rgba(251, 146, 60, 0.42);
+  --color-amber: #fdba74;
+  --color-field: #ea580c;
+  --color-field-deep: #c2410c;
+  --color-focus: #fb923c;
+
+  /* Alias tokens used by VoiceWorkbench and shared landing styles */
+  --color-paper: var(--hm-bg);
+  --color-paper-2: var(--hm-bg-elev);
+  --color-paper-3: var(--hm-bg-elev-2);
+  --color-surface: var(--hm-bg-elev-2);
+  --color-ink: var(--hm-ink);
+  --color-ink-2: var(--hm-ink-2);
+  --color-muted: var(--hm-muted);
+  --color-rule: var(--hm-border);
+  --color-rule-2: var(--hm-border-strong);
+  --color-studio: var(--hm-bg-elev);
+  --color-studio-2: var(--hm-bg-elev-2);
+  --color-studio-3: var(--hm-bg-elev-3);
+  --color-studio-rule: var(--hm-border);
+  --color-studio-ink: var(--hm-ink);
+  --color-studio-muted: var(--hm-muted);
+
+  /* Typography */
+  --font-display: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-display);
+  --font-outlier: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
+  --tracking-display: -0.03em;
+  --display-weight: 600;
+
+  /* Radii & Shadows */
+  --radius-input: 10px;
+  --radius-card: 16px;
+  --radius-console: 22px;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
+  --shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.34);
+  --shadow-console: 0 32px 84px -20px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --shadow-btn: 0 8px 24px -6px rgba(249, 115, 22, 0.42);
+  --shadow-btn-hover: 0 12px 28px -6px rgba(249, 115, 22, 0.56);
+
+  /* Motion */
+  --hm-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --hm-ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --hm-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+
+  /* Spacing & Layout */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+  --container: 1360px;
+  --gutter: 48px;
+  --gap-columns: 32px;
+  --section-gap-s: 96px;
+  --section-gap: 120px;
+  --section-gap-l: 136px;
+  --nav-height: 76px;
+
+  /* Layers */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+}
+
+@media (max-width: 60rem) {
+  :root {
+    --gutter: 24px;
+    --section-gap-s: 72px;
+    --section-gap: 88px;
+    --section-gap-l: 96px;
+  }
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --gutter: 16px;
+    --section-gap-s: 56px;
+    --section-gap: 64px;
+    --section-gap-l: 72px;
+    --gap-columns: 16px;
+  }
+}

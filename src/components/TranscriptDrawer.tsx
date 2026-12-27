@@ -11,6 +11,7 @@ import type { BookedMeeting, TranscriptMessage } from '@/types/receptionist';
 
 export interface TranscriptDrawerProps {
   open: boolean;
+  assistantKey?: string;
   initialTab?: 'transcript' | 'meetings';
   focusInputOnOpen?: boolean;
   messages: TranscriptMessage[];
@@ -29,6 +30,7 @@ export interface TranscriptDrawerProps {
 
 function TranscriptDrawerComponent({
   open,
+  assistantKey,
   initialTab = 'transcript',
   focusInputOnOpen = false,
   messages,
@@ -112,7 +114,7 @@ function TranscriptDrawerComponent({
                   role="tab"
                   aria-selected={activeTab === 'transcript'}
                   onClick={() => setActiveTab('transcript')}
-                  className={`min-h-[40px] px-4 rounded-full text-[14px] font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C5CFF] cursor-pointer ${
+                  className={`min-h-[40px] px-4 rounded-full text-[14px] font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand cursor-pointer ${
                     activeTab === 'transcript'
                       ? 'bg-[var(--pill-active-bg)] text-[var(--text-primary)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -125,7 +127,7 @@ function TranscriptDrawerComponent({
                   role="tab"
                   aria-selected={activeTab === 'meetings'}
                   onClick={() => setActiveTab('meetings')}
-                  className={`min-h-[40px] px-4 rounded-full text-[14px] font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C5CFF] cursor-pointer flex items-center gap-2 ${
+                  className={`min-h-[40px] px-4 rounded-full text-[14px] font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand cursor-pointer flex items-center gap-2 ${
                     activeTab === 'meetings'
                       ? 'bg-[var(--pill-active-bg)] text-[var(--text-primary)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -133,7 +135,7 @@ function TranscriptDrawerComponent({
                 >
                   <span>Meetings</span>
                   {meetings.length > 0 && (
-                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#7C5CFF]/25 px-1.5 text-[14px] text-[var(--text-primary)]">
+                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-soft px-1.5 text-[13px] font-medium text-brand-accent">
                       {meetings.length}
                     </span>
                   )}
@@ -148,7 +150,7 @@ function TranscriptDrawerComponent({
                       onClick={onResetSession}
                       title="Start new conversation"
                       aria-label="Start new conversation"
-                      className="h-10 w-10 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--pill-active-bg)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DD6F5] cursor-pointer"
+                      className="h-10 w-10 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--pill-active-bg)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent cursor-pointer"
                     >
                       <RotateCcw className="h-4 w-4" />
                     </button>
@@ -158,7 +160,7 @@ function TranscriptDrawerComponent({
                   type="button"
                   onClick={onClose}
                   aria-label="Close drawer"
-                  className="h-12 w-12 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--pill-active-bg)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DD6F5] cursor-pointer"
+                  className="h-12 w-12 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--pill-active-bg)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent cursor-pointer"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -167,6 +169,7 @@ function TranscriptDrawerComponent({
 
             {activeTab === 'transcript' ? (
               <TranscriptList
+                assistantKey={assistantKey}
                 messages={messages}
                 autoFocusInput={focusInputOnOpen}
                 isPending={isPending}

@@ -44,11 +44,11 @@ function OrbStatusBadgeComponent({ state, isMuted }: OrbStatusBadgeProps) {
             aria-hidden="true"
             className={`h-2 w-2 rounded-full transition-colors duration-300 ${
               state === 'speaking'
-                ? 'bg-[#3DD6F5] shadow-[0_0_8px_#3DD6F5]'
+                ? 'bg-brand-speaking shadow-[0_0_8px_var(--brand-speaking)]'
                 : state === 'listening' && !isMuted
-                  ? 'bg-[#7C5CFF] shadow-[0_0_8px_#7C5CFF]'
+                  ? 'bg-brand shadow-[0_0_8px_var(--brand)]'
                   : state === 'connecting' || state === 'thinking'
-                    ? 'bg-[#7C5CFF] animate-pulse'
+                    ? 'bg-brand animate-pulse'
                     : 'bg-[var(--text-muted)]'
             }`}
           />

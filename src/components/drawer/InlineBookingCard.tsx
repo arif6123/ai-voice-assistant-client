@@ -2,6 +2,9 @@
 
 import { memo, useEffect, useState } from 'react';
 import { Calendar, Check, Clock, Loader2, X } from 'lucide-react';
+import Button from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { cn } from '@/lib/cn';
 import { API_BASE_URL } from '@/lib/voice-protocol';
 import type { BookedMeeting } from '@/types/receptionist';
 
@@ -17,6 +20,7 @@ interface AvailableSlot {
 }
 
 interface InlineBookingCardProps {
+  assistantKey?: string;
   conversationId?: string | null;
   prefill?: BookingPrefill | null;
   onBooked: (meeting: BookedMeeting) => void;
@@ -46,6 +50,7 @@ function getBrowserTimeZone(): string {
  * and submits bookings to POST /api/meetings.
  */
 function InlineBookingCardComponent({
+  assistantKey,
   conversationId,
   prefill,
   onBooked,
@@ -72,6 +77,9 @@ function InlineBookingCardComponent({
     const url = new URL(`${API_BASE_URL}/api/meetings/slots`);
     url.searchParams.set('date', date);
     url.searchParams.set('timeZone', timeZone);
+    if (assistantKey) {
+      url.searchParams.set('assistantKey', assistantKey);
+    }
 
     void fetch(url.toString())
       .then((r) => r.json())
@@ -93,7 +101,7 @@ function InlineBookingCardComponent({
     return () => {
       cancelled = true;
     };
-  }, [date, timeZone]);
+  }, [assistantKey, date, timeZone]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -124,6 +132,7 @@ function InlineBookingCardComponent({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          assistantKey: assistantKey || undefined,
           conversationId: conversationId ?? undefined,
           clientName: cleanName,
           clientEmail: cleanEmail,
@@ -162,11 +171,11 @@ function InlineBookingCardComponent({
     <form
       onSubmit={handleSubmit}
       style={{ background: 'var(--bubble-ai-bg)' }}
-      className="rounded-[20px] border border-[#7C5CFF]/35 p-4 space-y-3 text-left"
+      className="rounded-[20px] border border-brand-border p-4 space-y-3 text-left"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Calendar className="h-4 w-4 text-[#7C5CFF] dark:text-[#3DD6F5]" />
+          <Calendar className="h-4 w-4 text-brand-accent" />
           <span className="text-[14px] font-medium text-[var(--text-primary)]">
             Book a Discovery Call
           </span>
@@ -186,8 +195,9 @@ function InlineBookingCardComponent({
         <label className="block text-[12px] font-medium text-[var(--text-secondary)]">
           Date ({timeZone})
         </label>
-        <input
+        <Input
           type="date"
+          inputSize="md"
           min={minDate}
           value={date}
           onChange={(e) => {
@@ -196,14 +206,14 @@ function InlineBookingCardComponent({
             setError(null);
           }}
           required
-          className="w-full h-10 rounded-xl bg-[var(--pill-bg)] border border-[var(--glass-border)] px-3 text-[14px] text-[var(--text-primary)] focus:outline-none focus:border-[#7C5CFF]/70"
+          className="px-3"
         />
       </div>
 
       {/* Available Time Slots from Cal.com */}
       <div className="space-y-1.5">
         <div className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--text-secondary)]">
-          <Clock className="h-3.5 w-3.5 text-[#7C5CFF] dark:text-[#3DD6F5]" />
+          <Clock className="h-3.5 w-3.5 text-brand-accent" />
           <span>Available Times</span>
         </div>
         {slotsLoading ? (
@@ -224,11 +234,12 @@ function InlineBookingCardComponent({
                   key={slot.startIso}
                   type="button"
                   onClick={() => setSelectedSlot(slot)}
-                  className={`px-2.5 py-1.5 rounded-lg text-[13px] font-medium border transition-colors cursor-pointer ${
+                  className={cn(
+                    'px-2.5 py-1.5 rounded-lg text-[13px] font-medium border transition-colors cursor-pointer',
                     active
-                      ? 'bg-[#7C5CFF] text-white border-[#7C5CFF]'
-                      : 'bg-[var(--pill-bg)] text-[var(--text-primary)] border-[var(--glass-border)] hover:border-[#7C5CFF]/60'
-                  }`}
+                      ? 'bg-brand text-white border-brand'
+                      : 'bg-[var(--pill-bg)] text-[var(--text-primary)] border-[var(--glass-border)] hover:border-brand/60',
+                  )}
                 >
                   {slot.label}
                 </button>
@@ -240,41 +251,48 @@ function InlineBookingCardComponent({
 
       {/* Name, Email, Topic */}
       <div className="grid grid-cols-1 gap-2">
-        <input
+        <Input
           type="text"
+          inputSize="md"
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Your full name"
           required
-          className="w-full h-10 rounded-xl bg-[var(--pill-bg)] border border-[var(--glass-border)] px-3 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#7C5CFF]/70"
+          className="px-3"
         />
-        <input
+        <Input
           type="email"
+          inputSize="md"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Email address (for Google Meet link)"
           required
-          className="w-full h-10 rounded-xl bg-[var(--pill-bg)] border border-[var(--glass-border)] px-3 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#7C5CFF]/70"
+          className="px-3"
         />
-        <input
+        <Input
           type="text"
+          inputSize="md"
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
           placeholder="Project topic (e.g. Website, Mobile App)"
-          className="w-full h-10 rounded-xl bg-[var(--pill-bg)] border border-[var(--glass-border)] px-3 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#7C5CFF]/70"
+          className="px-3"
         />
       </div>
 
       {error && (
-        <p role="alert" className="text-[13px] text-red-400">
+        <p role="alert" className="text-[13px] text-red-600 dark:text-red-400">
           {error}
         </p>
       )}
 
-      <button
+      <Button
         type="submit"
+        variant="gradient"
+        size="md"
+        pill
+        fullWidth
         disabled={submitting || !selectedSlot}
-        className="w-full h-11 rounded-full bg-gradient-to-r from-[#7C5CFF] to-[#3DD6F5] text-white text-[14px] font-medium inline-flex items-center justify-center gap-2 disabled:opacity-45 transition-opacity cursor-pointer"
+        className="h-11"
       >
         {submitting ? (
           <>
@@ -287,7 +305,7 @@ function InlineBookingCardComponent({
             <span>Confirm Booking</span>
           </>
         )}
-      </button>
+      </Button>
     </form>
   );
 }

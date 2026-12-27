@@ -25,7 +25,7 @@ function OrbRingsComponent({ state, prefersReduced }: OrbRingsProps) {
           <motion.div
             key="connecting-ring"
             aria-hidden="true"
-            className="pointer-events-none absolute inset-[-10px] rounded-full border border-[#7C5CFF]/50"
+            className="pointer-events-none absolute inset-[-10px] rounded-full border border-brand/50"
             initial={{ opacity: 0, scale: 0.94 }}
             animate={
               prefersReduced
@@ -50,7 +50,7 @@ function OrbRingsComponent({ state, prefersReduced }: OrbRingsProps) {
             <motion.div
               key={`ripple-${delay}`}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-full border border-[#7C5CFF]/35"
+              className="pointer-events-none absolute inset-0 rounded-full border border-brand/35"
               initial={{ scale: 0.98, opacity: 0 }}
               animate={{ scale: [1, 1.38], opacity: [0.5, 0] }}
               exit={{ opacity: 0 }}
@@ -87,9 +87,9 @@ function OrbRingsComponent({ state, prefersReduced }: OrbRingsProps) {
                 x2="100%"
                 y2="100%"
               >
-                <stop offset="0%" stopColor="#3DD6F5" stopOpacity="0.95" />
-                <stop offset="55%" stopColor="#7C5CFF" stopOpacity="0.55" />
-                <stop offset="100%" stopColor="#7C5CFF" stopOpacity="0" />
+                <stop offset="0%" stopColor="var(--brand-speaking)" stopOpacity="0.95" />
+                <stop offset="55%" stopColor="var(--brand)" stopOpacity="0.55" />
+                <stop offset="100%" stopColor="var(--brand)" stopOpacity="0" />
               </linearGradient>
             </defs>
             <circle
