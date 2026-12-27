@@ -1,0 +1,128 @@
+html, body { overflow-x: clip; }
+
+html {
+  scrollbar-color: rgba(248, 246, 244, 0.28) var(--hm-bg);
+  scroll-padding-top: var(--space-3xl);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.hm-landing {
+  color-scheme: dark;
+  background: var(--hm-bg);
+  color: var(--hm-ink);
+  font-family: var(--font-body);
+  font-size: var(--hm-text-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--color-accent-live);
+}
+
+.hm-landing ::selection {
+  background: rgba(249, 115, 22, 0.34);
+  color: var(--hm-ink);
+}
+
+.hm-landing a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.hm-landing h1,
+.hm-landing h2,
+.hm-landing h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-synthesis: none;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.08;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.hm-landing h1 {
+  font-size: var(--text-display);
+}
+
+.hm-landing h2 {
+  max-width: 24ch;
+  font-size: var(--text-section);
+}
+
+.hm-landing h3 {
+  max-width: 34ch;
+  font-size: var(--text-title);
+  line-height: 1.2;
+}
+
+.hm-landing p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.hm-landing .lead {
+  font-size: var(--text-lead);
+  line-height: 1.5;
+  max-width: 52ch;
+  color: var(--hm-muted);
+}
+
+.hm-container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  box-sizing: border-box;
+}
+
+.hm-fig {
+  font-family: var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+}
+
+.hm-landing [data-slot] {
+  position: relative;
+  overflow: hidden;
+}
+
+.hm-landing [data-slot] > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: var(--z-base);
+}
+
+.hm-landing [data-slot]:has(> img) > :not(img):not([data-keep]) {
+  display: none;
+}
+
+/* Pauseable acoustic loops */
+[data-loop]:not(.is-running),
+[data-loop]:not(.is-running) *,
+[data-loop]:not(.is-running) *::before,
+[data-loop]:not(.is-running) *::after {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-landing *:not(.keep-motion),
+  .hm-landing *:not(.keep-motion)::before,
+  .hm-landing *:not(.keep-motion)::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-loop-toggle] {
+    display: none;
+  }
+}

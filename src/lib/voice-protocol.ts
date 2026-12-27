@@ -10,11 +10,18 @@ export const API_BASE_URL =
     .replace(/^ws:/i, 'http:')
     .replace(/\/ws\/voice\/?$/i, '');
 
-/** Appends ?conversationId=... so Voice can smoothly resume a prior Text Chat thread */
-export function buildVoiceWsUrl(conversationId?: string | null): string {
-  if (!conversationId) return VOICE_WS_URL;
+/** Appends ?conversationId=...&assistantKey=... for multi-tenant Voice & Hybrid Chat resume */
+export function buildVoiceWsUrl(
+  conversationId?: string | null,
+  assistantKey?: string | null,
+): string {
+  const params = new URLSearchParams();
+  if (conversationId) params.set('conversationId', conversationId);
+  if (assistantKey) params.set('assistantKey', assistantKey);
+  const qs = params.toString();
+  if (!qs) return VOICE_WS_URL;
   const separator = VOICE_WS_URL.includes('?') ? '&' : '?';
-  return `${VOICE_WS_URL}${separator}conversationId=${encodeURIComponent(conversationId)}`;
+  return `${VOICE_WS_URL}${separator}${qs}`;
 }
 
 export interface ServerWsMessage {

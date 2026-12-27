@@ -33,6 +33,7 @@ const MeetingToast = dynamic(() => import('@/components/MeetingToast'), {
 });
 
 export interface HeroStageProps {
+  assistantKey?: string;
   brandName?: string;
   state: OrbState;
   isMuted: boolean;
@@ -60,6 +61,7 @@ export interface HeroStageProps {
 }
 
 export default function HeroStage({
+  assistantKey,
   brandName = 'Velotexa IT Solution',
   state,
   isMuted,
@@ -194,7 +196,7 @@ export default function HeroStage({
                 <button
                   type="button"
                   onClick={onRetry}
-                  className="min-h-[48px] px-2 inline-flex items-center font-medium text-[#7C5CFF] dark:text-[#3DD6F5] hover:text-[var(--text-primary)] underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DD6F5] rounded-lg cursor-pointer"
+                  className="min-h-[48px] px-2 inline-flex items-center font-medium text-brand-accent hover:text-[var(--text-primary)] underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent rounded-lg cursor-pointer"
                 >
                   Try again
                 </button>
@@ -235,6 +237,7 @@ export default function HeroStage({
       {isDrawerVisible && (
         <TranscriptDrawer
           open={isDrawerVisible}
+          assistantKey={assistantKey}
           initialTab="transcript"
           focusInputOnOpen={focusInputOnOpen}
           messages={messages}

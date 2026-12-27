@@ -3,10 +3,18 @@
 import HeroStage from '@/components/HeroStage';
 import { useVoiceSession } from '@/hooks/useVoiceSession';
 
-const BRAND_NAME =
+const DEFAULT_BRAND_NAME =
   process.env.NEXT_PUBLIC_BRAND_NAME || 'AI Receptionist';
 
-export default function ReceptionistApp() {
+interface ReceptionistAppProps {
+  assistantKey?: string;
+  brandName?: string;
+}
+
+export default function ReceptionistApp({
+  assistantKey,
+  brandName,
+}: ReceptionistAppProps = {}) {
   const {
     orbState,
     isMuted,
@@ -30,11 +38,12 @@ export default function ReceptionistApp() {
     dismissBookingForm,
     completeInlineBooking,
     resetSession,
-  } = useVoiceSession();
+  } = useVoiceSession(assistantKey);
 
   return (
     <HeroStage
-      brandName={BRAND_NAME}
+      assistantKey={assistantKey}
+      brandName={brandName || DEFAULT_BRAND_NAME}
       state={orbState}
       isMuted={isMuted}
       isChatPending={isChatPending}

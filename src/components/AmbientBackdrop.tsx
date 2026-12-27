@@ -11,7 +11,7 @@ import {
 
 /**
  * Full-bleed atmospheric backdrop:
- * - Static radial violet-to-cyan bloom behind the orb
+ * - Static radial orange-to-amber bloom behind the orb
  * - Subtle cursor-following parallax glow (GPU MotionValue, zero React re-renders)
  * - Fine film-grain texture overlay
  */
@@ -21,7 +21,7 @@ function AmbientBackdropComponent() {
   const mouseY = useMotionValue(0);
   const smoothX = useSpring(mouseX, { stiffness: 60, damping: 24, mass: 0.6 });
   const smoothY = useSpring(mouseY, { stiffness: 60, damping: 24, mass: 0.6 });
-  const cursorGlow = useMotionTemplate`radial-gradient(520px circle at ${smoothX}px ${smoothY}px, rgba(124, 92, 255, 0.08), rgba(61, 214, 245, 0.03) 45%, transparent 72%)`;
+  const cursorGlow = useMotionTemplate`radial-gradient(520px circle at ${smoothX}px ${smoothY}px, rgba(249, 115, 22, 0.08), rgba(251, 146, 60, 0.03) 45%, transparent 72%)`;
 
   useEffect(() => {
     if (prefersReduced) return;

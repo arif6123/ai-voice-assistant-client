@@ -9,6 +9,7 @@ import InlineBookingCard, {
 import type { BookedMeeting, TranscriptMessage } from '@/types/receptionist';
 
 interface TranscriptListProps {
+  assistantKey?: string;
   messages: TranscriptMessage[];
   autoFocusInput?: boolean;
   isPending?: boolean;
@@ -22,6 +23,7 @@ interface TranscriptListProps {
 }
 
 function TranscriptListComponent({
+  assistantKey,
   messages,
   autoFocusInput = false,
   isPending = false,
@@ -109,7 +111,7 @@ function TranscriptListComponent({
               {/* Brand logo gently floating, breathing, and rotating while AI replies */}
               <motion.span
                 aria-hidden="true"
-                className="relative h-6 w-6 rounded-full bg-gradient-to-br from-[#7C5CFF] to-[#3DD6F5] shadow-[0_0_14px_rgba(124,92,255,0.5)] flex items-center justify-center"
+                className="relative h-6 w-6 rounded-full bg-brand-gradient shadow-[0_0_14px_rgba(249,115,22,0.5)] flex items-center justify-center"
                 animate={
                   prefersReduced
                     ? undefined
@@ -151,6 +153,7 @@ function TranscriptListComponent({
         )}
         {bookingFormOpen && onBookingComplete && onDismissBookingForm && (
           <InlineBookingCard
+            assistantKey={assistantKey}
             conversationId={conversationId}
             prefill={bookingPrefill}
             onBooked={onBookingComplete}
@@ -160,7 +163,7 @@ function TranscriptListComponent({
         {errorMessage && (
           <div
             role="alert"
-            className="rounded-[16px] border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-[14px] text-red-400"
+            className="rounded-[16px] border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-[14px] text-red-600 dark:text-red-400"
           >
             {errorMessage}
           </div>
@@ -179,13 +182,13 @@ function TranscriptListComponent({
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Type a message..."
-            className="flex-1 min-h-[48px] rounded-full bg-[var(--pill-bg)] border border-[var(--glass-border)] px-5 text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#7C5CFF]/70 transition-colors"
+            className="flex-1 min-h-[48px] rounded-full bg-[var(--pill-bg)] border border-[var(--glass-border)] px-5 text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-brand/70 focus:ring-2 focus:ring-brand/15 transition-colors"
           />
           <button
             type="submit"
             disabled={!draft.trim() || isPending}
             aria-label="Send message"
-            className="h-12 w-12 shrink-0 rounded-full bg-gradient-to-r from-[#7C5CFF] to-[#3DD6F5] text-white flex items-center justify-center disabled:opacity-35 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DD6F5] cursor-pointer"
+            className="h-12 w-12 shrink-0 rounded-full bg-brand-gradient text-white flex items-center justify-center disabled:opacity-35 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent cursor-pointer"
           >
             <ArrowUp className="h-5 w-5" />
           </button>

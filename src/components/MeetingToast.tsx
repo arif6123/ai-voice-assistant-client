@@ -48,8 +48,8 @@ function MeetingToastComponent({
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <div className="h-10 w-10 shrink-0 rounded-full bg-gradient-to-br from-[#7C5CFF]/25 to-[#3DD6F5]/25 border border-[var(--glass-border)] flex items-center justify-center">
-                  <Check className="h-5 w-5 text-[#7C5CFF] dark:text-[#3DD6F5]" />
+                <div className="h-10 w-10 shrink-0 rounded-full bg-brand-soft border border-brand-border/60 flex items-center justify-center">
+                  <Check className="h-5 w-5 text-brand-accent" />
                 </div>
                 <div>
                   <p className="text-base font-medium text-[var(--text-primary)]">
@@ -65,7 +65,7 @@ function MeetingToastComponent({
                 type="button"
                 onClick={onDismiss}
                 aria-label="Dismiss notification"
-                className="h-12 w-12 -mt-2 -mr-2 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--pill-active-bg)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DD6F5] cursor-pointer"
+                className="h-12 w-12 -mt-2 -mr-2 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--pill-active-bg)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -77,7 +77,7 @@ function MeetingToastComponent({
                   href={meeting.meetingLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 min-h-[48px] rounded-full bg-gradient-to-r from-[#7C5CFF] to-[#3DD6F5] px-5 inline-flex items-center justify-center gap-2 text-[15px] font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3DD6F5]"
+                  className="flex-1 min-h-[48px] rounded-full bg-brand-gradient px-5 inline-flex items-center justify-center gap-2 text-[15px] font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
                 >
                   <Video className="h-4 w-4" />
                   <span>Join Meet</span>
@@ -86,9 +86,9 @@ function MeetingToastComponent({
               <button
                 type="button"
                 onClick={handleAddCalendar}
-                className="flex-1 min-h-[48px] rounded-full bg-[var(--pill-bg)] hover:bg-[var(--pill-active-bg)] border border-[var(--glass-border)] px-5 inline-flex items-center justify-center gap-2 text-[15px] font-medium text-[var(--text-primary)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C5CFF] cursor-pointer"
+                className="flex-1 min-h-[48px] rounded-full bg-[var(--pill-bg)] hover:bg-[var(--pill-active-bg)] border border-[var(--glass-border)] px-5 inline-flex items-center justify-center gap-2 text-[15px] font-medium text-[var(--text-primary)] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand cursor-pointer"
               >
-                <CalendarPlus className="h-4 w-4 text-[#7C5CFF] dark:text-[#3DD6F5]" />
+                <CalendarPlus className="h-4 w-4 text-brand-accent" />
                 <span>Add to calendar</span>
               </button>
             </div>

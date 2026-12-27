@@ -1,0 +1,137 @@
+/* Scoped Vocalyn minimalist design system for /dashboard and /admin only.
+   Light/white mode is default; .dark .vx-dash provides a matching crisp neutral dark mode.
+   Zero styles leak outside .vx-dash. */
+
+.vx-dash {
+  /* Surfaces */
+  --surface-bg: #ffffff;
+  --surface-elevated: #ffffff;
+  --dash-sidebar-bg: #f4f4f5;
+  --dash-topbar-bg: #ffffff;
+  --dash-workspace-bg: #ffffff;
+
+  /* Sidebar active floating pill & hover */
+  --dash-nav-active-bg: #ffffff;
+  --dash-nav-active-border: #e4e4e7;
+  --dash-nav-active-shadow:
+    0 1px 2px rgba(17, 17, 19, 0.05),
+    0 1px 3px rgba(17, 17, 19, 0.03);
+  --dash-nav-hover: rgba(17, 17, 19, 0.045);
+
+  /* Tables & hairlines */
+  --dash-table-head: #f7f7f8;
+  --dash-divider: #f0f0f3;
+  --dash-card-shadow: 0 1px 2px rgba(17, 17, 19, 0.025);
+
+  /* Ink */
+  --text-primary: #111113;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+
+  /* Chrome aliases used by shared UI primitives inside .vx-dash */
+  --glass-bg: #ffffff;
+  --glass-bg-hover: #fafafa;
+  --glass-border: #e6e6ea;
+  --glass-border-hover: #d4d4da;
+  --glass-shadow: 0 1px 2px rgba(17, 17, 19, 0.025);
+  --drawer-bg: #f4f4f5;
+  --pill-bg: #f4f4f5;
+  --pill-active-bg: #eaecef;
+
+  /* Restrained Velotexa Orange accents */
+  --brand: #ea580c;
+  --brand-hover: #c2410c;
+  --brand-accent: #c2410c;
+  --brand-secondary: #f97316;
+  --brand-soft: #fff3eb;
+  --brand-border: #fed7aa;
+  --brand-admin: #c2410c;
+  --brand-shadow: 0 1px 2px rgba(234, 88, 12, 0.16);
+  --brand-shadow-hover: 0 2px 6px rgba(234, 88, 12, 0.24);
+
+  /* Code blocks */
+  --code-bg: #18181b;
+  --code-text: #f4f4f5;
+  --code-accent: #fdba74;
+
+  color: var(--text-primary);
+  background-color: var(--surface-bg);
+}
+
+.dark .vx-dash {
+  /* Crisp Neutral Dark Surfaces */
+  --surface-bg: #09090b;
+  --surface-elevated: #121215;
+  --dash-sidebar-bg: #111113;
+  --dash-topbar-bg: #09090b;
+  --dash-workspace-bg: #18181c;
+
+  /* Sidebar active floating pill & hover */
+  --dash-nav-active-bg: #1c1c21;
+  --dash-nav-active-border: #2c2c34;
+  --dash-nav-active-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --dash-nav-hover: rgba(255, 255, 255, 0.05);
+
+  /* Tables & hairlines */
+  --dash-table-head: #16161a;
+  --dash-divider: #1e1e24;
+  --dash-card-shadow: none;
+
+  /* Ink */
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+
+  /* Chrome aliases */
+  --glass-bg: #121215;
+  --glass-bg-hover: #18181c;
+  --glass-border: #232329;
+  --glass-border-hover: #34343e;
+  --glass-shadow: none;
+  --drawer-bg: #111113;
+  --pill-bg: #18181c;
+  --pill-active-bg: #23232a;
+
+  /* Restrained Velotexa Orange accents (dark) */
+  --brand: #f97316;
+  --brand-hover: #ea580c;
+  --brand-accent: #fb923c;
+  --brand-secondary: #fb923c;
+  --brand-soft: rgba(249, 115, 22, 0.14);
+  --brand-border: rgba(249, 115, 22, 0.32);
+  --brand-admin: #ea580c;
+  --brand-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --brand-shadow-hover: 0 2px 8px rgba(249, 115, 22, 0.25);
+
+  /* Code blocks */
+  --code-bg: #0c0c0f;
+  --code-text: #f4f4f5;
+  --code-accent: #fdba74;
+}
+
+/* Flatten glass surfaces inside the minimalist dashboard */
+.vx-dash .glass-surface {
+  background: var(--surface-elevated);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--dash-card-shadow);
+}
+
+/* Crisp form inputs on white/neutral cards inside dashboard */
+.vx-dash input:not([type="checkbox"]):not([type="radio"]):not([data-search-input]),
+.vx-dash textarea {
+  background-color: var(--surface-elevated);
+  border-color: var(--glass-border);
+}
+
+.vx-dash input:not([type="checkbox"]):not([type="radio"]):not([data-search-input]):focus,
+.vx-dash textarea:focus {
+  border-color: var(--brand);
+}
+
+/* Ensure the inner borderless input inside /a/slug composite input stays transparent */
+.vx-dash #cfg-slug {
+  background-color: transparent;
+  border-color: transparent;
+}

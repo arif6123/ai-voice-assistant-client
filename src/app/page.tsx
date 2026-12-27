@@ -1,5 +1,6 @@
-import ReceptionistApp from '@/components/ReceptionistApp';
+import './landing/landing.css';
+import LandingPage from '@/components/saas/LandingPage';
 
-export default function HomePage() {
-  return <ReceptionistApp />;
+export default function Home() {
+  return <LandingPage />;
 }
