@@ -49,10 +49,16 @@ export function syncDashboardDocumentTheme() {
   setDocumentTheme(getSnapshot());
 }
 
+export function syncPublicDocumentTheme() {
+  setDocumentTheme('dark');
+}
+
 export function restoreGlobalThemeIfLeavingDashboard() {
   if (typeof window === 'undefined') return;
-  if (isDashboardPathname(window.location.pathname || '')) return;
-  setDocumentTheme(readStoredTheme(GLOBAL_STORAGE_KEY, 'dark'));
+  window.setTimeout(() => {
+    if (isDashboardPathname(window.location.pathname || '')) return;
+    setDocumentTheme(readStoredTheme(GLOBAL_STORAGE_KEY, 'dark'));
+  }, 0);
 }
 
 /**

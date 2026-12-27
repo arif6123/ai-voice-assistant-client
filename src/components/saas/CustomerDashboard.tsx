@@ -212,6 +212,13 @@ export default function CustomerDashboard() {
     <DashboardShell
       role="customer"
       workspaceTitle={config?.brandName ?? 'Loading…'}
+      workspaceMeta={
+        config
+          ? config.isActive
+            ? 'Free Beta · Active'
+            : 'Free Beta · Paused'
+          : 'Loading workspace…'
+      }
       pageTitle={TAB_TITLES[activeTab]}
       navItems={navItems}
       activeNavId={activeTab}
@@ -222,13 +229,13 @@ export default function CustomerDashboard() {
             href={`/a/${config.slug}`}
             className={buttonVariants({
               variant: 'primary',
-              size: 'md',
-              className: 'text-[13px]',
+              size: 'sm',
+              className: 'rounded-lg text-[13px]',
             })}
           >
-            <Mic className="h-4 w-4" />
+            <Mic className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Test Live Receptionist</span>
-            <ExternalLink className="h-3.5 w-3.5" />
+            <ExternalLink className="h-3 w-3 opacity-85" aria-hidden="true" />
           </Link>
         ) : null
       }
@@ -236,21 +243,21 @@ export default function CustomerDashboard() {
         <div className="space-y-2.5">
           <div className="flex items-center justify-between text-[12px]">
             <span className="font-medium text-[var(--text-primary)]">
-              Free Beta
+              Monthly Quota
             </span>
-            <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-              {config?.isActive === false ? 'Paused' : 'Active'}
+            <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+              {config?.isActive === false ? 'Paused' : 'Free Beta'}
             </span>
           </div>
           <div className="space-y-1">
-            <div className="flex justify-between text-[11px] text-[var(--text-secondary)]">
+            <div className="flex justify-between text-[11px] text-[var(--text-secondary)] tabular-nums">
               <span>Sessions</span>
               <span>{stats.totalConversations} / 350</span>
             </div>
             <ProgressBar value={convPct} />
           </div>
           <div className="space-y-1">
-            <div className="flex justify-between text-[11px] text-[var(--text-secondary)]">
+            <div className="flex justify-between text-[11px] text-[var(--text-secondary)] tabular-nums">
               <span>Messages</span>
               <span>{stats.totalMessages.toLocaleString()} / 5,000</span>
             </div>

@@ -323,7 +323,7 @@ function EmbedApiTabComponent({ slug, publicKey }: EmbedApiTabProps) {
                       </p>
                     </div>
                   </div>
-                  <Badge tone={active ? 'brand' : 'neutral'}>{opt.tag}</Badge>
+                  <Badge variant="soft" tone={active ? 'brand' : 'neutral'}>{opt.tag}</Badge>
                 </div>
                 <p className="text-[12px] text-[var(--text-secondary)] leading-snug">
                   {opt.audience}
@@ -343,7 +343,7 @@ function EmbedApiTabComponent({ slug, publicKey }: EmbedApiTabProps) {
                 <h2 className="text-[14.5px] font-semibold text-[var(--text-primary)]">
                   Step-by-Step: Add Floating Widget to Your Website
                 </h2>
-                <Badge tone="brand">Takes 1 Minute</Badge>
+                <Badge variant="soft" tone="brand">Takes 1 Minute</Badge>
               </div>
               <div className="p-5 space-y-5">
                 <ol className="space-y-2.5 text-[13.5px] text-[var(--text-secondary)] list-decimal list-inside">
@@ -370,7 +370,7 @@ function EmbedApiTabComponent({ slug, publicKey }: EmbedApiTabProps) {
                   </li>
                 </ol>
 
-                <div className="relative rounded-xl bg-[#0D1526] border border-[#1E293B] p-4 sm:p-5 text-[12.5px] font-mono leading-relaxed text-slate-200 overflow-x-auto">
+                <div className="relative rounded-xl bg-[#18181B] border border-[#27272A] p-4 sm:p-5 text-[12.5px] font-mono leading-relaxed text-slate-200 overflow-x-auto">
                   <button
                     type="button"
                     onClick={() =>
@@ -481,7 +481,7 @@ function EmbedApiTabComponent({ slug, publicKey }: EmbedApiTabProps) {
                   copy the link below and share it anywhere.
                 </p>
 
-                <div className="relative rounded-xl bg-[#0D1526] border border-[#1E293B] p-4 sm:p-5 text-[12.5px] font-mono leading-relaxed text-slate-200 overflow-x-auto">
+                <div className="relative rounded-xl bg-[#18181B] border border-[#27272A] p-4 sm:p-5 text-[12.5px] font-mono leading-relaxed text-slate-200 overflow-x-auto">
                   <button
                     type="button"
                     onClick={() =>
@@ -562,7 +562,7 @@ function EmbedApiTabComponent({ slug, publicKey }: EmbedApiTabProps) {
                     {sec.description}
                   </p>
 
-                  <div className="relative rounded-xl bg-[#0D1526] border border-[#1E293B] p-4 sm:p-5 text-[12.5px] font-mono leading-relaxed text-slate-200 overflow-x-auto">
+                  <div className="relative rounded-xl bg-[#18181B] border border-[#27272A] p-4 sm:p-5 text-[12.5px] font-mono leading-relaxed text-slate-200 overflow-x-auto">
                     <button
                       type="button"
                       onClick={() => handleCopy(sec.id, sec.rawCopy, sec.title)}

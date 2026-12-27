@@ -37,11 +37,13 @@ const ToastContext = createContext<ToastApi | null>(null);
 
 const TONE_STYLES: Record<ToastTone, string> = {
   success:
-    'border-emerald-500/35 bg-[var(--surface-bg)] text-[var(--text-primary)]',
-  error: 'border-red-500/40 bg-[var(--surface-bg)] text-[var(--text-primary)]',
+    'border-emerald-500/35 bg-[var(--surface-elevated)] text-[var(--text-primary)]',
+  error:
+    'border-red-500/40 bg-[var(--surface-elevated)] text-[var(--text-primary)]',
   warning:
-    'border-amber-500/40 bg-[var(--surface-bg)] text-[var(--text-primary)]',
-  info: 'border-brand/40 bg-[var(--surface-bg)] text-[var(--text-primary)]',
+    'border-amber-500/40 bg-[var(--surface-elevated)] text-[var(--text-primary)]',
+  info:
+    'border-brand/40 bg-[var(--surface-elevated)] text-[var(--text-primary)]',
 };
 
 const TONE_ICONS: Record<ToastTone, typeof Info> = {
@@ -95,7 +97,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         aria-atomic="true"
-        className="fixed top-4 right-4 z-[60] flex flex-col gap-2 w-full max-w-sm pointer-events-none px-4 sm:px-0"
+        className="fixed bottom-5 right-4 sm:right-5 z-[600] flex flex-col gap-2 w-full max-w-sm pointer-events-none px-4 sm:px-0"
       >
         {toasts.map((item) => {
           const Icon = TONE_ICONS[item.tone];
@@ -104,7 +106,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               key={item.id}
               role="status"
               className={cn(
-                'pointer-events-auto flex items-start gap-2.5 rounded-xl border px-3.5 py-3 shadow-lg text-[13px]',
+                'pointer-events-auto flex items-start gap-2.5 rounded-xl border px-3.5 py-3 shadow-xl text-[13px] bg-[var(--surface-elevated)]',
                 TONE_STYLES[item.tone],
               )}
             >
