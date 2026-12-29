@@ -1,0 +1,149 @@
+/* Scoped strictly under .vx-widget so /, /dashboard, /admin, and /a/[slug] stay untouched */
+
+.vx-widget {
+  --w-primary: #F97316;
+  --w-primary-hover: #EA580C;
+  --w-primary-soft: rgba(249, 115, 22, 0.12);
+
+  --w-widget-bg: #FFFFFF;
+  --w-body-bg: #F9FAFB;
+  --w-surface: #FFFFFF;
+  --w-bot-bubble: #F3F4F6;
+  --w-bot-text: #111827;
+  --w-border: #E5E7EB;
+  --w-text-main: #111827;
+  --w-text-muted: #6B7280;
+  --w-input-bg: #F3F4F6;
+
+  /* Alias core UI vars so InlineBookingCard & shared primitives match Light widget theme */
+  --surface-bg: var(--w-widget-bg);
+  --surface-elevated: var(--w-surface);
+  --bubble-ai-bg: var(--w-surface);
+  --pill-bg: var(--w-input-bg);
+  --pill-active-bg: #E5E7EB;
+  --glass-border: var(--w-border);
+  --glass-border-hover: rgba(249, 115, 22, 0.35);
+  --text-primary: var(--w-text-main);
+  --text-secondary: var(--w-text-muted);
+  --text-muted: var(--w-text-muted);
+  --brand: var(--w-primary);
+  --brand-hover: var(--w-primary-hover);
+  --brand-accent: var(--w-primary);
+  --brand-soft: var(--w-primary-soft);
+  --brand-border: rgba(249, 115, 22, 0.35);
+  --brand-shadow: 0 8px 20px rgba(249, 115, 22, 0.25);
+  --brand-shadow-hover: 0 10px 26px rgba(234, 88, 12, 0.32);
+
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.dark .vx-widget {
+  --w-primary: #F97316;
+  --w-primary-hover: #EA580C;
+  --w-primary-soft: rgba(249, 115, 22, 0.18);
+
+  --w-widget-bg: #111827;
+  --w-body-bg: #0B1120;
+  --w-surface: #1F2937;
+  --w-bot-bubble: #1F2937;
+  --w-bot-text: #F9FAFB;
+  --w-border: #374151;
+  --w-text-main: #F9FAFB;
+  --w-text-muted: #9CA3AF;
+  --w-input-bg: #1F2937;
+
+  /* Alias core UI vars so InlineBookingCard & shared primitives match Dark widget theme */
+  --surface-bg: var(--w-widget-bg);
+  --surface-elevated: var(--w-surface);
+  --bubble-ai-bg: var(--w-surface);
+  --pill-bg: #111827;
+  --pill-active-bg: #374151;
+  --glass-border: var(--w-border);
+  --glass-border-hover: rgba(249, 115, 22, 0.42);
+  --text-primary: var(--w-text-main);
+  --text-secondary: var(--w-text-muted);
+  --text-muted: var(--w-text-muted);
+  --brand: var(--w-primary);
+  --brand-hover: var(--w-primary-hover);
+  --brand-accent: var(--w-primary);
+  --brand-soft: var(--w-primary-soft);
+  --brand-border: rgba(249, 115, 22, 0.4);
+}
+
+/* Thin, unobtrusive scrollbar inside chat body */
+.vx-chat-body {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(107, 114, 128, 0.35) transparent;
+}
+
+.vx-chat-body::-webkit-scrollbar {
+  width: 5px;
+}
+
+.vx-chat-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.vx-chat-body::-webkit-scrollbar-thumb {
+  background-color: rgba(107, 114, 128, 0.35);
+  border-radius: 9999px;
+}
+
+/* Exact Voice Call Overlay animations from sample.html */
+@keyframes vx-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 22px rgba(249, 115, 22, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0);
+  }
+}
+
+.vx-voice-ring {
+  animation: vx-pulse 1.8s infinite;
+}
+
+.vx-voice-ring--paused {
+  animation: none;
+}
+
+@keyframes vx-wave {
+  0%,
+  100% {
+    height: 8px;
+  }
+  50% {
+    height: 26px;
+  }
+}
+
+.vx-waveform span {
+  width: 4px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--w-primary);
+  transition: height 0.2s ease;
+}
+
+.vx-waveform--active span {
+  animation: vx-wave 1s ease-in-out infinite;
+}
+
+.vx-waveform--active span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.vx-waveform--active span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.vx-waveform--active span:nth-child(4) {
+  animation-delay: 0.45s;
+}
+
+.vx-waveform--active span:nth-child(5) {
+  animation-delay: 0.6s;
+}

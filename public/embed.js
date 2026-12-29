@@ -24,7 +24,7 @@
     (script.getAttribute('data-position') || 'right').toLowerCase() === 'left'
       ? 'left'
       : 'right';
-  var accent = script.getAttribute('data-color') || '#EA580C';
+  var accent = script.getAttribute('data-color') || '#F97316';
   var widgetUrl = origin + '/widget/' + encodeURIComponent(publicKey);
 
   var MIC_SVG =
@@ -74,7 +74,7 @@
       panel.style.cssText =
         'display:block;position:fixed;bottom:88px;' +
         position +
-        ':20px;width:390px;height:min(620px,calc(100vh - 110px));border-radius:20px;overflow:hidden;border:1px solid rgba(255,240,225,0.14);background:#0c0907;box-shadow:0 24px 60px rgba(0,0,0,0.42);z-index:2147483001;';
+        ':20px;width:370px;height:min(580px,calc(100vh - 110px));border-radius:20px;overflow:hidden;border:1px solid #E5E7EB;background:#ffffff;box-shadow:0 20px 50px rgba(0,0,0,0.16);z-index:2147483001;';
       button.style.display = 'flex';
     }
   }
