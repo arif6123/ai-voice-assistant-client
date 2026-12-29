@@ -24,10 +24,16 @@ const THEME_INIT_SCRIPT = `
   try {
     var path = window.location.pathname || '';
     var isDashboard = path === '/dashboard' || path.indexOf('/dashboard/') === 0 || path === '/admin' || path.indexOf('/admin/') === 0;
-    var key = isDashboard ? 'velotexa-dashboard-theme' : 'velotexa-theme';
-    var fallback = isDashboard ? 'light' : 'dark';
-    var saved = localStorage.getItem(key);
-    var theme = saved === 'light' || saved === 'dark' ? saved : fallback;
+    var isWidget = path === '/widget' || path.indexOf('/widget/') === 0;
+    var theme;
+    if (isWidget) {
+      theme = 'light';
+    } else {
+      var key = isDashboard ? 'velotexa-dashboard-theme' : 'velotexa-theme';
+      var fallback = isDashboard ? 'light' : 'dark';
+      var saved = localStorage.getItem(key);
+      theme = saved === 'light' || saved === 'dark' ? saved : fallback;
+    }
     var root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
     root.dataset.theme = theme;
