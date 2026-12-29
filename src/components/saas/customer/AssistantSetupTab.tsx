@@ -1689,9 +1689,9 @@ function AssistantSetupTabComponent({
         }
       >
         <FormField
-          label="Website Domain"
+          label="Website Domain or Local Dev Host"
           htmlFor="modal-domain"
-          hint="No https:// needed"
+          hint="Supports ports for localhost (e.g. localhost:5173)"
         >
           <Input
             id="modal-domain"
@@ -1705,7 +1705,7 @@ function AssistantSetupTabComponent({
                 saveDomainModal();
               }
             }}
-            placeholder="yourcompany.com"
+            placeholder="yourcompany.com or localhost:5173"
           />
         </FormField>
       </Modal>

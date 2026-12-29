@@ -5,16 +5,19 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { AlertCircle, Loader2, PauseCircle } from 'lucide-react';
 import ReceptionistApp from '@/components/ReceptionistApp';
+import WidgetApp from '@/components/saas/WidgetApp';
 import { buttonVariants } from '@/components/ui/Button';
 import { ApiError, fetchPublicAssistant } from '@/lib/saas-api';
 import type { PublicAssistantMeta } from '@/types/saas';
 
 interface TenantReceptionistLoaderProps {
   paramName: 'slug' | 'publicKey';
+  mode?: 'hosted' | 'widget';
 }
 
 export default function TenantReceptionistLoader({
   paramName,
+  mode = 'hosted',
 }: TenantReceptionistLoaderProps) {
   const params = useParams<Record<string, string | string[]>>();
   const rawParam = params?.[paramName];
@@ -54,7 +57,7 @@ export default function TenantReceptionistLoader({
 
   if (loading) {
     return (
-      <div className="min-h-dvh flex items-center justify-center bg-[var(--surface-bg)]">
+      <div className={mode === 'widget' ? 'h-dvh overflow-hidden flex items-center justify-center bg-[var(--surface-bg)]' : 'min-h-dvh flex items-center justify-center bg-[var(--surface-bg)]'}>
         <div className="flex items-center gap-2.5 text-[14px] text-[var(--text-secondary)]">
           <Loader2 className="h-4 w-4 animate-spin text-brand" />
           <span>Loading receptionist…</span>
@@ -65,7 +68,7 @@ export default function TenantReceptionistLoader({
 
   if (notFound) {
     return (
-      <div className="min-h-dvh flex items-center justify-center p-6 bg-[var(--surface-bg)]">
+      <div className={mode === 'widget' ? 'h-dvh overflow-hidden flex items-center justify-center p-5 bg-[var(--surface-bg)]' : 'min-h-dvh flex items-center justify-center p-6 bg-[var(--surface-bg)]'}>
         <div className="max-w-md w-full rounded-2xl border border-[var(--glass-border)] p-6 text-center space-y-4">
           <div className="mx-auto h-11 w-11 rounded-xl bg-red-500/10 flex items-center justify-center text-red-600 dark:text-red-400">
             <AlertCircle className="h-5 w-5" />
@@ -91,7 +94,7 @@ export default function TenantReceptionistLoader({
 
   if (meta && !meta.isActive) {
     return (
-      <div className="min-h-dvh flex items-center justify-center p-6 bg-[var(--surface-bg)]">
+      <div className={mode === 'widget' ? 'h-dvh overflow-hidden flex items-center justify-center p-5 bg-[var(--surface-bg)]' : 'min-h-dvh flex items-center justify-center p-6 bg-[var(--surface-bg)]'}>
         <div className="max-w-md w-full rounded-2xl border border-[var(--glass-border)] p-6 text-center space-y-4">
           <div className="mx-auto h-11 w-11 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400">
             <PauseCircle className="h-5 w-5" />
@@ -107,6 +110,15 @@ export default function TenantReceptionistLoader({
           </div>
         </div>
       </div>
+    );
+  }
+
+  if (mode === 'widget') {
+    return (
+      <WidgetApp
+        assistantKey={identifier}
+        brandName={meta?.brandName}
+      />
     );
   }
 

@@ -24,9 +24,8 @@
     (script.getAttribute('data-position') || 'right').toLowerCase() === 'left'
       ? 'left'
       : 'right';
-  var accent = script.getAttribute('data-color') || '#7C5CFF';
-  var widgetUrl =
-    origin + '/widget/' + encodeURIComponent(publicKey);
+  var accent = script.getAttribute('data-color') || '#EA580C';
+  var widgetUrl = origin + '/widget/' + encodeURIComponent(publicKey);
 
   var MIC_SVG =
     '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>';
@@ -44,10 +43,6 @@
     ':20px;z-index:2147483000;font-family:system-ui,-apple-system,sans-serif;';
 
   var panel = document.createElement('div');
-  panel.style.cssText =
-    'display:none;position:fixed;bottom:88px;' +
-    position +
-    ':20px;width:min(410px,calc(100vw - 32px));height:min(660px,calc(100vh - 116px));border-radius:20px;overflow:hidden;border:1px solid rgba(148,163,184,0.28);background:#0b0b0f;box-shadow:0 24px 60px rgba(0,0,0,0.35);';
 
   var iframe = document.createElement('iframe');
   iframe.title = 'AI Voice Receptionist';
@@ -58,10 +53,31 @@
   button.type = 'button';
   button.setAttribute('aria-label', 'Open AI Voice Receptionist');
   button.style.cssText =
-    'width:58px;height:58px;border-radius:9999px;border:none;background:' +
+    'width:56px;height:56px;border-radius:9999px;border:none;background:' +
     accent +
     ';color:#ffffff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,0.28);transition:transform 150ms ease;';
   button.innerHTML = MIC_SVG;
+
+  function applyLayout() {
+    var isMobile = window.innerWidth < 500;
+    if (!open) {
+      panel.style.display = 'none';
+      button.style.display = 'flex';
+      return;
+    }
+
+    if (isMobile) {
+      panel.style.cssText =
+        'display:block;position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100dvh;border-radius:0;border:none;overflow:hidden;background:#0c0907;z-index:2147483001;';
+      button.style.display = 'none';
+    } else {
+      panel.style.cssText =
+        'display:block;position:fixed;bottom:88px;' +
+        position +
+        ':20px;width:390px;height:min(620px,calc(100vh - 110px));border-radius:20px;overflow:hidden;border:1px solid rgba(255,240,225,0.14);background:#0c0907;box-shadow:0 24px 60px rgba(0,0,0,0.42);z-index:2147483001;';
+      button.style.display = 'flex';
+    }
+  }
 
   function setOpen(next) {
     open = next;
@@ -70,22 +86,31 @@
       panel.appendChild(iframe);
       iframeMounted = true;
     }
-    panel.style.display = open ? 'block' : 'none';
     button.innerHTML = open ? CLOSE_SVG : MIC_SVG;
     button.setAttribute(
       'aria-label',
       open ? 'Close AI Voice Receptionist' : 'Open AI Voice Receptionist',
     );
+    applyLayout();
   }
 
   button.addEventListener('click', function () {
     setOpen(!open);
   });
 
+  window.addEventListener('resize', applyLayout);
+
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && open) setOpen(false);
   });
 
+  window.addEventListener('message', function (e) {
+    if (e.origin === origin && e.data && e.data.type === 'velotexa:close') {
+      setOpen(false);
+    }
+  });
+
+  applyLayout();
   container.appendChild(panel);
   container.appendChild(button);
 
