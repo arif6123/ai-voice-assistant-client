@@ -76,6 +76,7 @@ export interface PublicAssistantMeta {
   bookingDurationMinutes: number;
   timezone: string;
   isActive: boolean;
+  allowedDomains?: string[];
 }
 
 export interface DashboardConversation {

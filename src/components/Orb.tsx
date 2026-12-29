@@ -19,11 +19,18 @@ export interface OrbProps {
   state: OrbState;
   /** Zero-rerender MotionValue [0..1] for live microphone volume during 'listening' */
   volumeMotionValue?: MotionValue<number>;
+  /** Optional size preset: 'default' for full-screen hosted page, 'compact' for floating widget */
+  size?: 'default' | 'compact';
   /** Optional click handler (e.g., tap orb to start or toggle mute) */
   onClick?: () => void;
 }
 
-function OrbComponent({ state, volumeMotionValue, onClick }: OrbProps) {
+function OrbComponent({
+  state,
+  volumeMotionValue,
+  size = 'default',
+  onClick,
+}: OrbProps) {
   const prefersReduced = Boolean(useReducedMotion());
   const fallbackVolume = useMotionValue(0);
   const activeVolume = volumeMotionValue ?? fallbackVolume;
@@ -46,7 +53,11 @@ function OrbComponent({ state, volumeMotionValue, onClick }: OrbProps) {
 
   return (
     <div
-      className="relative flex items-center justify-center select-none w-[220px] h-[220px] sm:w-[300px] sm:h-[300px]"
+      className={
+        size === 'compact'
+          ? 'relative flex items-center justify-center select-none w-[156px] h-[156px]'
+          : 'relative flex items-center justify-center select-none w-[220px] h-[220px] sm:w-[300px] sm:h-[300px]'
+      }
       role="img"
       aria-label={`AI Receptionist orb — ${state}`}
     >
