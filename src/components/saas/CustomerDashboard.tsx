@@ -11,6 +11,7 @@ import {
   ExternalLink,
   MessageSquare,
   Mic,
+  SlidersHorizontal,
 } from 'lucide-react';
 import DashboardShell, {
   type ShellNavItem,
@@ -46,6 +47,10 @@ const AssistantSetupTab = dynamic(
   () => import('@/components/saas/customer/AssistantSetupTab'),
   { loading: TabFallback },
 );
+const WidgetSettingsTab = dynamic(
+  () => import('@/components/saas/customer/WidgetSettingsTab'),
+  { loading: TabFallback },
+);
 const InboxTab = dynamic(() => import('@/components/saas/customer/InboxTab'), {
   loading: TabFallback,
 });
@@ -54,11 +59,12 @@ const EmbedApiTab = dynamic(
   { loading: TabFallback },
 );
 
-type DashboardTab = 'overview' | 'assistant' | 'inbox' | 'embed';
+type DashboardTab = 'overview' | 'assistant' | 'widget' | 'inbox' | 'embed';
 
 const TAB_TITLES: Record<DashboardTab, string> = {
   overview: 'Overview',
   assistant: 'Assistant Setup',
+  widget: 'Widget Settings',
   inbox: 'Conversations & Meetings',
   embed: 'Embed & API',
 };
@@ -148,6 +154,7 @@ export default function CustomerDashboard() {
     () => [
       { id: 'overview', label: 'Overview', icon: BarChart3 },
       { id: 'assistant', label: 'Assistant Setup', icon: Bot },
+      { id: 'widget', label: 'Widget Settings', icon: SlidersHorizontal },
       {
         id: 'inbox',
         label: 'Conversations & Meetings',
@@ -298,6 +305,13 @@ export default function CustomerDashboard() {
               savedNotice={savedNotice}
               onSave={handleSave}
               onDiscard={handleDiscard}
+            />
+          )}
+
+          {activeTab === 'widget' && (
+            <WidgetSettingsTab
+              brandName={config.brandName}
+              bookingEnabled={config.bookingEnabled}
             />
           )}
 

@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { AlertCircle, Loader2, PauseCircle } from 'lucide-react';
-import ReceptionistApp from '@/components/ReceptionistApp';
 import WidgetApp from '@/components/saas/WidgetApp';
 import { buttonVariants } from '@/components/ui/Button';
 import { ApiError, fetchPublicAssistant } from '@/lib/saas-api';
@@ -123,9 +122,15 @@ export default function TenantReceptionistLoader({
   }
 
   return (
-    <ReceptionistApp
-      assistantKey={identifier}
-      brandName={meta?.brandName}
-    />
+    <div className="min-h-dvh w-full bg-[#F9FAFB] sm:bg-[radial-gradient(#D1D5DB_1px,transparent_1px)] sm:[background-size:20px_20px] flex items-center justify-center sm:p-6">
+      <div className="w-full h-dvh sm:h-[min(660px,calc(100dvh-48px))] sm:max-w-[410px] sm:rounded-[20px] sm:border sm:border-[#E5E7EB] sm:shadow-[0_20px_50px_rgba(15,23,42,0.10)] overflow-hidden bg-white">
+        <WidgetApp
+          assistantKey={identifier}
+          brandName={meta?.brandName}
+          showCloseButton={false}
+          className="h-full"
+        />
+      </div>
+    </div>
   );
 }

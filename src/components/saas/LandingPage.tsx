@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Script from 'next/script';
 import { ChevronRight } from 'lucide-react';
 import BrandHeader from '@/components/saas/BrandHeader';
+import FloatingDemoWidget from '@/components/saas/FloatingDemoWidget';
 import HeroBeams from '@/components/saas/landing/HeroBeams';
 import VoiceWorkbench from '@/components/saas/landing/VoiceWorkbench';
 import { SAAS_PLANS } from '@/lib/mock-saas-data';
@@ -37,7 +38,7 @@ const INTEGRATION_MODES: readonly {
   {
     id: 'hosted',
     title: 'Hosted Shareable Link',
-    desc: 'Share a dedicated full-screen receptionist page in email signatures, proposals, or social bios.',
+    desc: 'Share a standalone shareable receptionist page in email signatures, proposals, or social bios.',
     filename: 'hosted-url.txt',
     code: `https://voice.velotexa.com/a/your-company`,
     note: 'Zero code required on your website.',
@@ -363,6 +364,8 @@ export default function LandingPage() {
       <Script id="hallmark-slots" strategy="afterInteractive">
         {HALLMARK_SLOTS_SCRIPT}
       </Script>
+
+      <FloatingDemoWidget />
     </div>
   );
 }

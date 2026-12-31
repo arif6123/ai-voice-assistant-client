@@ -29,6 +29,9 @@ import type { OrbState } from '@/types/receptionist';
 interface WidgetAppProps {
   assistantKey?: string;
   brandName?: string;
+  showCloseButton?: boolean;
+  onClose?: () => void;
+  className?: string;
 }
 
 const QUICK_REPLIES = [
@@ -48,6 +51,9 @@ const VOICE_STATUS_TEXT: Record<OrbState, string> = {
 export default function WidgetApp({
   assistantKey,
   brandName = 'AI Receptionist',
+  showCloseButton = true,
+  onClose,
+  className,
 }: WidgetAppProps) {
   const {
     orbState,
@@ -99,10 +105,14 @@ export default function WidgetApp({
   }, [endCall]);
 
   const handleCloseWidget = useCallback(() => {
+    if (onClose) {
+      onClose();
+      return;
+    }
     if (typeof window !== 'undefined' && window.parent !== window) {
       window.parent.postMessage({ type: 'velotexa:close' }, '*');
     }
-  }, []);
+  }, [onClose]);
 
   const handleSend = useCallback(
     (e: React.FormEvent) => {
@@ -125,7 +135,12 @@ export default function WidgetApp({
   );
 
   return (
-    <div className="vx-widget relative h-dvh w-full overflow-hidden flex flex-col bg-[var(--w-widget-bg)] text-[var(--w-text-main)]">
+    <div
+      className={cn(
+        'vx-widget relative h-dvh w-full overflow-hidden flex flex-col bg-[var(--w-widget-bg)] text-[var(--w-text-main)]',
+        className,
+      )}
+    >
       {/* Header — Exact sample.html orange bar */}
       <header className="h-[72px] shrink-0 bg-[var(--w-primary)] text-white px-[18px] py-4 flex items-center justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
@@ -154,15 +169,17 @@ export default function WidgetApp({
             <Phone className="w-[17px] h-[17px]" aria-hidden="true" />
           </button>
 
-          <button
-            type="button"
-            onClick={handleCloseWidget}
-            title="Close"
-            aria-label="Close widget"
-            className="w-[34px] h-[34px] rounded-full bg-white/16 hover:bg-white/28 text-white flex items-center justify-center transition-colors cursor-pointer"
-          >
-            <X className="w-[18px] h-[18px]" aria-hidden="true" />
-          </button>
+          {showCloseButton && (
+            <button
+              type="button"
+              onClick={handleCloseWidget}
+              title="Close"
+              aria-label="Close widget"
+              className="w-[34px] h-[34px] rounded-full bg-white/16 hover:bg-white/28 text-white flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <X className="w-[18px] h-[18px]" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </header>
 

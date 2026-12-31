@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState, type MouseEvent } from 'react';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 
@@ -7,15 +8,120 @@ export interface BrandHeaderProps {
   activePath?: '/' | '/login' | '/register';
 }
 
-const NAV_LINKS = [
-  { href: '/#features', label: 'Capabilities', id: 'capabilities' },
-  { href: '/#pricing', label: 'Pricing', id: 'pricing' },
-  { href: '/#integrations', label: 'Integrations', id: 'integrations' },
-  { href: '/a/velotexa', label: 'Live Demo', id: 'demo' },
-  { href: '/admin', label: 'Admin', id: 'admin' },
-] as const;
+type SectionId = 'features' | 'pricing' | 'integrations';
+
+const SECTION_IDS: readonly SectionId[] = [
+  'features',
+  'pricing',
+  'integrations',
+];
+
+interface NavLinkItem {
+  href: string;
+  label: string;
+  sectionId?: SectionId;
+}
+
+const NAV_LINKS: readonly NavLinkItem[] = [
+  { href: '/#features', label: 'Capabilities', sectionId: 'features' },
+  { href: '/#pricing', label: 'Pricing', sectionId: 'pricing' },
+  { href: '/#integrations', label: 'Integrations', sectionId: 'integrations' },
+  { href: '/a/velotexa', label: 'Live Demo' },
+  { href: '/admin', label: 'Admin' },
+];
+
+function isSectionId(value: string): value is SectionId {
+  return (SECTION_IDS as readonly string[]).includes(value);
+}
 
 export default function BrandHeader({ activePath = '/' }: BrandHeaderProps) {
+  const [activeSection, setActiveSection] = useState<SectionId>('features');
+
+  useEffect(() => {
+    if (activePath !== '/') return;
+
+    let rafId: number | null = null;
+
+    const computeActiveSection = (): SectionId => {
+      const nearBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 40;
+      if (nearBottom) return 'integrations';
+
+      let current: SectionId = 'features';
+      for (const id of SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= 160) {
+          current = id;
+        }
+      }
+      return current;
+    };
+
+    const syncFromScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        setActiveSection(computeActiveSection());
+      });
+    };
+
+    const syncFromHash = () => {
+      const hash = window.location.hash.replace(/^#/, '');
+      if (isSectionId(hash)) {
+        setActiveSection(hash);
+      } else {
+        syncFromScroll();
+      }
+    };
+
+    // Defer initial sync via rAF to avoid synchronous setState in effect
+    rafId = window.requestAnimationFrame(() => {
+      rafId = null;
+      const hash = window.location.hash.replace(/^#/, '');
+      if (isSectionId(hash) && window.scrollY < 40) {
+        setActiveSection(hash);
+      } else {
+        setActiveSection(computeActiveSection());
+      }
+    });
+
+    window.addEventListener('scroll', syncFromScroll, { passive: true });
+    window.addEventListener('resize', syncFromScroll, { passive: true });
+    window.addEventListener('hashchange', syncFromHash);
+
+    return () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+      window.removeEventListener('scroll', syncFromScroll);
+      window.removeEventListener('resize', syncFromScroll);
+      window.removeEventListener('hashchange', syncFromHash);
+    };
+  }, [activePath]);
+
+  const handleSectionClick = (
+    e: MouseEvent<HTMLAnchorElement>,
+    sectionId: SectionId,
+  ) => {
+    if (activePath !== '/') return;
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+
+    e.preventDefault();
+    setActiveSection(sectionId);
+
+    const prefersReduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    target.scrollIntoView({
+      behavior: prefersReduced ? 'auto' : 'smooth',
+      block: 'start',
+    });
+    window.history.replaceState(null, '', `/#${sectionId}`);
+  };
+
   const cta =
     activePath === '/login'
       ? { href: '/register', label: 'Create Account' }
@@ -42,11 +148,21 @@ export default function BrandHeader({ activePath = '/' }: BrandHeaderProps) {
         <nav className="hm-nav__pill" aria-label="Primary navigation">
           <ul className="hm-nav__links">
             {NAV_LINKS.map((link) => {
-              const isActive = activePath === '/' && link.id === 'capabilities';
+              const isActive =
+                activePath === '/' &&
+                link.sectionId !== undefined &&
+                activeSection === link.sectionId;
+
               return (
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    aria-current={isActive ? 'location' : undefined}
+                    onClick={
+                      link.sectionId
+                        ? (e) => handleSectionClick(e, link.sectionId!)
+                        : undefined
+                    }
                     className={`hm-nav__link${isActive ? ' hm-nav__link--active' : ''}`}
                   >
                     <span className="hm-nav__dot" aria-hidden="true" />

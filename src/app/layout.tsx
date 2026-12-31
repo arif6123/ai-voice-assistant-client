@@ -25,8 +25,9 @@ const THEME_INIT_SCRIPT = `
     var path = window.location.pathname || '';
     var isDashboard = path === '/dashboard' || path.indexOf('/dashboard/') === 0 || path === '/admin' || path.indexOf('/admin/') === 0;
     var isWidget = path === '/widget' || path.indexOf('/widget/') === 0;
+    var isHosted = path === '/a' || path.indexOf('/a/') === 0;
     var theme;
-    if (isWidget) {
+    if (isWidget || isHosted) {
       theme = 'light';
     } else {
       var key = isDashboard ? 'velotexa-dashboard-theme' : 'velotexa-theme';
